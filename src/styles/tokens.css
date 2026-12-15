@@ -1,32 +1,41 @@
 :root {
-  --bg: #F7F8F7;
+  --bg: #F7F8FC;
   --surface: #FFFFFF;
-  --surface-raised: #F1F3F2;
-  --surface-subtle: #E7ECE9;
-  --border: rgba(18, 28, 22, 0.08);
-  --border-strong: rgba(18, 28, 22, 0.16);
-  --text-primary: #121C16;
-  --text-secondary: #47544D;
-  --text-muted: #637069;
-  --accent: #1B4332;
-  --accent-hover: #122E22;
-  --accent-soft: #ECF3EF;
+  --surface-raised: #EEF0F9;
+  --surface-subtle: #E2E6F5;
+  --ink-panel: #161E3F;
+  --ink-panel-hover: #212C59;
+  --ink-panel-border: rgba(247, 248, 252, 0.14);
+  --border: rgba(22, 30, 63, 0.12);
+  --border-strong: rgba(22, 30, 63, 0.22);
+  --text-primary: #161E3F;
+  --text-secondary: #4B5478;
+  --text-muted: #6C7496;
+  --accent: #DF6628;
+  --accent-bright: #F07B3F;
+  --accent-hover: #C25219;
+  --accent-ink: #B84A14;
+  --accent-soft: #FEF2EB;
   --accent-contrast: #FFFFFF;
-  --status-optimal: #1E6B45;
-  --status-optimal-bg: #EDF7F1;
-  --status-watch: #9A5B13;
-  --status-watch-bg: #FDF6EB;
+  --status-optimal: #1D6847;
+  --status-optimal-bg: #EAF6F0;
+  --status-watch: #9A5510;
+  --status-watch-bg: #FDF4E7;
   --status-critical: #B42318;
-  --status-critical-bg: #FEF3F2;
-  --shadow-sm: 0 1px 2px rgba(18, 28, 22, 0.05);
-  --shadow-md: 0 8px 24px rgba(18, 28, 22, 0.08);
+  --status-critical-bg: #FEF2F2;
+  --shadow-sm: 0 1px 2px rgba(22, 30, 63, 0.06);
+  --shadow-md: 0 10px 28px rgba(22, 30, 63, 0.1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
   background-color: var(--bg);
   color: var(--text-primary);
-  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.font-display {
+  font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .tabular {
@@ -34,7 +43,7 @@ body {
 }
 
 .mono {
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :focus-visible {

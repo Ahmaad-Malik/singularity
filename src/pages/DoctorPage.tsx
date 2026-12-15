@@ -272,10 +272,10 @@ export function DoctorPage({
       )}
 
       {activeTab === "dashboard" && (
-        <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
-              <h1 className="text-2xl font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
                 {data?.doctor.name ?? user.name}
               </h1>
               {data && (
@@ -285,7 +285,7 @@ export function DoctorPage({
                     .map((d) => WEEKDAY_NAMES[d - 1])
                     .join(", ")}{" "}
                   ·{" "}
-                  <span className="mono tabular">
+                  <span className="mono tabular font-medium text-[var(--text-primary)]">
                     {data.doctor.startTime}–{data.doctor.endTime} PKT
                   </span>
                 </p>
@@ -295,7 +295,7 @@ export function DoctorPage({
             <div className="flex items-center gap-2">
               <label
                 htmlFor="doctor-start-date"
-                className="text-xs font-medium text-[var(--text-secondary)]"
+                className="text-xs font-semibold text-[var(--text-secondary)]"
               >
                 Week starting
               </label>
@@ -308,57 +308,58 @@ export function DoctorPage({
                   setStartDate(next);
                   if (next) setCalendarMonth(next.slice(0, 7));
                 }}
-                className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs text-[var(--text-primary)] mono tabular"
+                className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs text-[var(--text-primary)] mono tabular focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2">
-              <p className="text-xs text-[var(--text-secondary)]">
+          {/* Unified Horizontal Metric Strip (No 3-Card Row) */}
+          <dl className="border-y border-[var(--border)] divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] grid grid-cols-1 sm:grid-cols-3">
+            <div className="py-4 sm:pr-6 space-y-1">
+              <dt className="text-xs font-medium text-[var(--text-secondary)]">
                 Booked (7 days)
-              </p>
-              <p className="text-3xl font-medium mono tabular text-[var(--text-primary)]">
+              </dt>
+              <dd className="font-display text-3xl font-bold mono tabular text-[var(--text-primary)]">
                 {kpis.bookedWeek}
-              </p>
+              </dd>
               <p className="text-xs text-[var(--text-muted)] mono tabular">
                 {kpis.totalOpenWeek} total slots
               </p>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2">
-              <p className="text-xs text-[var(--text-secondary)]">
+            <div className="py-4 sm:px-6 space-y-1">
+              <dt className="text-xs font-medium text-[var(--text-secondary)]">
                 Open slots (7 days)
-              </p>
-              <p className="text-3xl font-medium mono tabular text-[var(--accent)]">
+              </dt>
+              <dd className="font-display text-3xl font-bold mono tabular text-[var(--accent-ink)]">
                 {kpis.freeWeek}
-              </p>
+              </dd>
               <p className="text-xs text-[var(--text-muted)]">
                 30-minute visits
               </p>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2">
-              <p className="text-xs text-[var(--text-secondary)]">
+            <div className="py-4 sm:pl-6 space-y-1">
+              <dt className="text-xs font-medium text-[var(--text-secondary)]">
                 Scheduled today
-              </p>
-              <p className="text-3xl font-medium mono tabular text-[var(--text-primary)]">
+              </dt>
+              <dd className="font-display text-3xl font-bold mono tabular text-[var(--text-primary)]">
                 {kpis.bookedToday}
-              </p>
+              </dd>
               <p className="text-xs text-[var(--text-muted)] mono tabular">
                 {formatDateLabelPKT(clinicToday)}
               </p>
             </div>
-          </div>
+          </dl>
 
           {loading ? (
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-xs text-[var(--text-secondary)]">
+            <div className="py-8 text-xs text-[var(--text-secondary)]">
               Loading 30-minute schedule grid...
             </div>
           ) : (
             data && (
               <>
-                <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-6 items-start">
+                <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-8 items-start">
                   <ClinicCalendar
                     month={calendarMonth}
                     onChangeMonth={setCalendarMonth}
@@ -372,7 +373,7 @@ export function DoctorPage({
 
                   <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
                     <div className="space-y-1">
-                      <h2 className="text-base font-medium text-[var(--text-primary)]">
+                      <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
                         7-day bookings
                       </h2>
                       <p className="text-xs text-[var(--text-secondary)]">
@@ -430,7 +431,7 @@ export function DoctorPage({
                                   isAccent
                                     ? "bg-[var(--accent)]"
                                     : booked > 0
-                                      ? "bg-[#9BB5A6] group-hover:bg-[var(--accent)]"
+                                      ? "bg-[var(--ink-panel)] group-hover:bg-[var(--accent)]"
                                       : "bg-[var(--surface-subtle)] group-hover:bg-[var(--border-strong)]"
                                 }`}
                               />
@@ -449,7 +450,7 @@ export function DoctorPage({
                               <span
                                 className={`block text-xs ${
                                   isSelected
-                                    ? "font-medium text-[var(--accent)]"
+                                    ? "font-semibold text-[var(--accent-ink)]"
                                     : "text-[var(--text-muted)]"
                                 }`}
                               >
@@ -458,7 +459,7 @@ export function DoctorPage({
                               <span
                                 className={`block mono tabular text-xs ${
                                   isSelected
-                                    ? "font-medium text-[var(--text-primary)]"
+                                    ? "font-semibold text-[var(--text-primary)]"
                                     : "text-[var(--text-secondary)]"
                                 }`}
                               >
@@ -472,7 +473,8 @@ export function DoctorPage({
                   </section>
                 </div>
 
-                <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+                {/* Day Selector + Structured 2-Column 30-Minute Slot Timeline */}
+                <section className="space-y-5 border-t border-[var(--border)] pt-6">
                   <div className="flex flex-wrap gap-2">
                     {data.days.map((day, idx) => {
                       const bookedCount = day.slots.filter(
@@ -486,17 +488,17 @@ export function DoctorPage({
                           onClick={() => setSelectedDayIndex(idx)}
                           className={
                             isSelected
-                              ? "px-3 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-left transition-colors cursor-pointer"
-                              : "px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-raised)] text-left transition-colors cursor-pointer"
+                              ? "px-3.5 py-2 rounded-lg bg-[var(--ink-panel)] text-white text-left transition-colors cursor-pointer"
+                              : "px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-raised)] text-left transition-colors cursor-pointer"
                           }
                         >
-                          <p className="text-xs font-medium">
+                          <p className="text-xs font-semibold">
                             {formatDateLabelPKT(day.date)}
                           </p>
                           <p
                             className={`mono tabular text-xs ${
                               isSelected
-                                ? "opacity-90"
+                                ? "text-[var(--accent-bright)]"
                                 : "text-[var(--text-muted)]"
                             }`}
                           >
@@ -512,9 +514,9 @@ export function DoctorPage({
                   </div>
 
                   {activeDay && (
-                    <div className="space-y-4 pt-2 border-t border-[var(--border)]">
-                      <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-base font-medium text-[var(--text-primary)]">
+                    <div className="space-y-4">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
                           {activeDay.dateLabel}
                         </h2>
                         <span className="mono text-xs text-[var(--text-muted)]">
@@ -539,75 +541,75 @@ export function DoctorPage({
                             aria-hidden="true"
                           />
                           <span>
-                            {data.doctor.name} is not scheduled to see patients on{" "}
-                            {activeDay.dateLabel}
+                            {data.doctor.name} is not scheduled to see patients
+                            on {activeDay.dateLabel}
                           </span>
                         </div>
                       )}
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {activeDay.slots.map((slot) => (
                           <div
                             key={slot.startTime}
                             className={
                               slot.status === "BOOKED"
-                                ? "rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] p-4 space-y-2"
-                                : "rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] p-4 space-y-2"
+                                ? "rounded-lg border border-[var(--border)] border-l-4 border-l-[var(--accent)] bg-[var(--surface)] p-4 flex items-start justify-between gap-4"
+                                : "rounded-lg border border-[var(--border)] bg-[var(--surface-raised)]/55 p-4 flex items-start justify-between gap-4"
                             }
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="mono tabular text-sm font-medium text-[var(--text-primary)]">
+                            <div className="space-y-1 min-w-0">
+                              <span className="mono tabular text-sm font-semibold text-[var(--text-primary)] block">
                                 {slot.timeLabel} PKT
                               </span>
-                              {slot.status === "BOOKED" ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--status-optimal-bg)] text-[var(--status-optimal)]">
-                                  <CheckCircle2
-                                    className="w-4 h-4"
-                                    strokeWidth={1.5}
-                                    aria-hidden="true"
-                                  />
-                                  <span>Booked</span>
-                                </span>
-                              ) : slot.status === "FREE" ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)]">
-                                  <CircleDashed
-                                    className="w-4 h-4"
-                                    strokeWidth={1.5}
-                                    aria-hidden="true"
-                                  />
-                                  <span>Free</span>
-                                </span>
+                              {slot.appointment ? (
+                                <div className="text-xs space-y-0.5">
+                                  <p className="font-semibold text-[var(--text-primary)]">
+                                    {slot.appointment.patientName}
+                                  </p>
+                                  <p className="text-[var(--text-secondary)]">
+                                    {slot.appointment.reason}
+                                  </p>
+                                </div>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--surface)] text-[var(--text-muted)]">
-                                  <CalendarOff
-                                    className="w-4 h-4"
-                                    strokeWidth={1.5}
-                                    aria-hidden="true"
-                                  />
-                                  <span>
-                                    {slot.status === "OFF_DAY"
-                                      ? "Off day"
-                                      : "Closed"}
-                                  </span>
-                                </span>
+                                <p className="text-xs text-[var(--text-muted)]">
+                                  {slot.status === "FREE"
+                                    ? "Available for patient booking"
+                                    : "Unavailable"}
+                                </p>
                               )}
                             </div>
 
-                            {slot.appointment ? (
-                              <div className="text-xs space-y-0.5">
-                                <p className="font-medium text-[var(--text-primary)]">
-                                  {slot.appointment.patientName}
-                                </p>
-                                <p className="text-[var(--text-secondary)]">
-                                  {slot.appointment.reason}
-                                </p>
-                              </div>
+                            {slot.status === "BOOKED" ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--status-optimal-bg)] text-[var(--status-optimal)] shrink-0">
+                                <CheckCircle2
+                                  className="w-3.5 h-3.5"
+                                  strokeWidth={1.75}
+                                  aria-hidden="true"
+                                />
+                                <span>Booked</span>
+                              </span>
+                            ) : slot.status === "FREE" ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] shrink-0">
+                                <CircleDashed
+                                  className="w-3.5 h-3.5"
+                                  strokeWidth={1.5}
+                                  aria-hidden="true"
+                                />
+                                <span>Free</span>
+                              </span>
                             ) : (
-                              <p className="text-xs text-[var(--text-muted)]">
-                                {slot.status === "FREE"
-                                  ? "Available for patient booking"
-                                  : "Unavailable"}
-                              </p>
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--surface)] text-[var(--text-muted)] shrink-0">
+                                <CalendarOff
+                                  className="w-3.5 h-3.5"
+                                  strokeWidth={1.5}
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  {slot.status === "OFF_DAY"
+                                    ? "Off day"
+                                    : "Closed"}
+                                </span>
+                              </span>
                             )}
                           </div>
                         ))}
@@ -623,20 +625,21 @@ export function DoctorPage({
 
       {activeTab === "appointments" && (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
-              <h1 className="text-2xl font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+              <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
                 Appointments
               </h1>
               <p className="text-sm text-[var(--text-secondary)]">
-                Scheduled and cancelled visits for {data?.doctor.name ?? user.name}
+                Scheduled and cancelled visits for{" "}
+                {data?.doctor.name ?? user.name}
               </p>
             </div>
 
             <div
               role="group"
               aria-label="Filter appointments"
-              className="inline-flex p-1 rounded-lg bg-[var(--surface-raised)] border border-[var(--border)] gap-1"
+              className="inline-flex p-1 rounded-lg bg-[var(--surface-raised)] gap-1"
             >
               {(["All", "Booked", "Cancelled"] as AppointmentFilter[]).map(
                 (opt) => (
@@ -647,7 +650,7 @@ export function DoctorPage({
                     onClick={() => setApptFilter(opt)}
                     className={
                       apptFilter === opt
-                        ? "h-8 px-3 rounded-md text-xs font-medium bg-[var(--surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)] cursor-pointer"
+                        ? "h-8 px-3 rounded-md text-xs font-semibold bg-[var(--ink-panel)] text-white cursor-pointer"
                         : "h-8 px-3 rounded-md text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                     }
                   >
@@ -672,12 +675,12 @@ export function DoctorPage({
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-[var(--border)] bg-[var(--surface-raised)] text-[var(--text-secondary)]">
-                      <th className="py-2 px-4 font-medium">
+                      <th className="py-2.5 px-4 font-semibold">
                         Date and time (PKT)
                       </th>
-                      <th className="py-2 px-4 font-medium">Patient</th>
-                      <th className="py-2 px-4 font-medium">Reason</th>
-                      <th className="py-2 px-4 font-medium">Status</th>
+                      <th className="py-2.5 px-4 font-semibold">Patient</th>
+                      <th className="py-2.5 px-4 font-semibold">Reason</th>
+                      <th className="py-2.5 px-4 font-semibold">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]">
@@ -690,29 +693,29 @@ export function DoctorPage({
                           className={`transition-colors cursor-pointer ${
                             active
                               ? "bg-[var(--accent-soft)]"
-                              : "hover:bg-[var(--surface-raised)]"
+                              : "hover:bg-[var(--surface-raised)]/65"
                           }`}
                         >
-                          <td className="py-3 px-4 mono tabular font-medium text-[var(--text-primary)] whitespace-nowrap">
+                          <td className="py-3.5 px-4 mono tabular font-semibold text-[var(--text-primary)] whitespace-nowrap">
                             {formatShortDateTimePKT(appt.startTime)}
                           </td>
-                          <td className="py-3 px-4">
-                            <p className="font-medium text-[var(--text-primary)]">
+                          <td className="py-3.5 px-4">
+                            <p className="font-semibold text-[var(--text-primary)]">
                               {appt.patientName}
                             </p>
                             <p className="mono text-xs text-[var(--text-muted)]">
                               {appt.patientEmail}
                             </p>
                           </td>
-                          <td className="py-3 px-4 text-[var(--text-secondary)]">
+                          <td className="py-3.5 px-4 text-[var(--text-secondary)]">
                             {appt.reason}
                           </td>
-                          <td className="py-3 px-4">
+                          <td className="py-3.5 px-4">
                             {appt.status === "BOOKED" ? (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--status-optimal-bg)] text-[var(--status-optimal)]">
                                 <CheckCircle2
-                                  className="w-4 h-4"
-                                  strokeWidth={1.5}
+                                  className="w-3.5 h-3.5"
+                                  strokeWidth={1.75}
                                   aria-hidden="true"
                                 />
                                 <span>Booked</span>
@@ -720,7 +723,7 @@ export function DoctorPage({
                             ) : (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--surface-raised)] text-[var(--text-muted)]">
                                 <XCircle
-                                  className="w-4 h-4"
+                                  className="w-3.5 h-3.5"
                                   strokeWidth={1.5}
                                   aria-hidden="true"
                                 />
@@ -738,10 +741,10 @@ export function DoctorPage({
           </section>
 
           {selectedAppt && (
-            <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+            <section className="border-y border-[var(--border)] py-5 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-medium text-[var(--text-primary)]">
+                  <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
                     {selectedAppt.patientName}
                   </h2>
                   <p className="mono text-xs text-[var(--text-muted)]">
@@ -751,33 +754,31 @@ export function DoctorPage({
                 <button
                   type="button"
                   onClick={() => setSelectedAppt(null)}
-                  className="h-8 px-3 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] cursor-pointer"
+                  className="h-8 px-3 rounded-lg border border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] cursor-pointer"
                 >
                   Close detail
                 </button>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className="rounded-lg bg-[var(--surface-raised)] p-3 space-y-1">
-                  <span className="block text-[var(--text-muted)]">
-                    Scheduled time
-                  </span>
-                  <span className="block mono tabular font-medium text-[var(--text-primary)]">
+              <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div>
+                  <dt className="text-[var(--text-muted)]">Scheduled time</dt>
+                  <dd className="mono tabular font-semibold text-[var(--accent-ink)] mt-0.5">
                     {formatFullDateTimePKT(selectedAppt.startTime)}
-                  </span>
+                  </dd>
                 </div>
-                <div className="rounded-lg bg-[var(--surface-raised)] p-3 space-y-1">
-                  <span className="block text-[var(--text-muted)]">Status</span>
-                  <span className="block font-medium text-[var(--text-primary)]">
+                <div>
+                  <dt className="text-[var(--text-muted)]">Status</dt>
+                  <dd className="font-semibold text-[var(--text-primary)] mt-0.5">
                     {selectedAppt.status === "BOOKED" ? "Booked" : "Cancelled"}
-                  </span>
+                  </dd>
                 </div>
-                <div className="rounded-lg bg-[var(--surface-raised)] p-3 space-y-1">
-                  <span className="block text-[var(--text-muted)]">Reason</span>
-                  <span className="block font-medium text-[var(--text-primary)]">
+                <div>
+                  <dt className="text-[var(--text-muted)]">Reason</dt>
+                  <dd className="font-medium text-[var(--text-primary)] mt-0.5">
                     {selectedAppt.reason}
-                  </span>
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </section>
           )}
         </div>
@@ -786,7 +787,7 @@ export function DoctorPage({
       {activeTab === "patients" && (
         <div className="space-y-6">
           <div className="space-y-1">
-            <h1 className="text-2xl font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+            <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
               Patients
             </h1>
             <p className="text-sm text-[var(--text-secondary)]">
@@ -809,34 +810,39 @@ export function DoctorPage({
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-[var(--border)] bg-[var(--surface-raised)] text-[var(--text-secondary)]">
-                      <th className="py-2 px-4 font-medium">Patient</th>
-                      <th className="py-2 px-4 font-medium">Latest slot (PKT)</th>
-                      <th className="py-2 px-4 font-medium text-right">
+                      <th className="py-2.5 px-4 font-semibold">Patient</th>
+                      <th className="py-2.5 px-4 font-semibold">
+                        Latest slot (PKT)
+                      </th>
+                      <th className="py-2.5 px-4 font-semibold text-right">
                         Active bookings
                       </th>
-                      <th className="py-2 px-4 font-medium text-right">
+                      <th className="py-2.5 px-4 font-semibold text-right">
                         Total visits
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]">
                     {patientRecords.map((rec) => (
-                      <tr key={rec.email} className="hover:bg-[var(--surface-raised)]">
-                        <td className="py-3 px-4">
-                          <p className="font-medium text-[var(--text-primary)]">
+                      <tr
+                        key={rec.email}
+                        className="hover:bg-[var(--surface-raised)]/65"
+                      >
+                        <td className="py-3.5 px-4">
+                          <p className="font-semibold text-[var(--text-primary)]">
                             {rec.name}
                           </p>
                           <p className="mono text-xs text-[var(--text-muted)]">
                             {rec.email}
                           </p>
                         </td>
-                        <td className="py-3 px-4 mono tabular text-[var(--text-primary)]">
+                        <td className="py-3.5 px-4 mono tabular text-[var(--text-primary)]">
                           {formatShortDateTimePKT(rec.latestStart)}
                         </td>
-                        <td className="py-3 px-4 mono tabular text-right font-medium text-[var(--accent)]">
+                        <td className="py-3.5 px-4 mono tabular text-right font-semibold text-[var(--accent-ink)]">
                           {rec.active}
                         </td>
-                        <td className="py-3 px-4 mono tabular text-right text-[var(--text-secondary)]">
+                        <td className="py-3.5 px-4 mono tabular text-right text-[var(--text-secondary)]">
                           {rec.total}
                         </td>
                       </tr>
@@ -852,7 +858,7 @@ export function DoctorPage({
       {activeTab === "changelog" && (
         <div className="space-y-6">
           <div className="space-y-1">
-            <h1 className="text-2xl font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+            <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
               Schedule change log
             </h1>
             <p className="text-sm text-[var(--text-secondary)]">
@@ -875,14 +881,14 @@ export function DoctorPage({
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)]">
+                        <span className="font-semibold px-2 py-0.5 rounded-md bg-[var(--surface-raised)] text-[var(--ink-panel)]">
                           {log.action === "BOOKED"
                             ? "Booked"
                             : log.action === "RESCHEDULED"
                               ? "Rescheduled"
                               : "Cancelled"}
                         </span>
-                        <span className="font-medium text-[var(--text-primary)]">
+                        <span className="font-semibold text-[var(--text-primary)]">
                           {log.patientName ?? log.actorEmail}
                         </span>
                       </div>
@@ -906,7 +912,7 @@ export function DoctorPage({
       {activeTab === "profile" && (
         <div className="space-y-6">
           <div className="space-y-1">
-            <h1 className="text-2xl font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+            <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
               Doctor profile
             </h1>
             <p className="text-sm text-[var(--text-secondary)]">
@@ -915,13 +921,13 @@ export function DoctorPage({
           </div>
 
           {data && (
-            <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 max-w-2xl space-y-5">
+            <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 max-w-2xl space-y-6">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center text-sm font-medium mono shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-[var(--ink-panel)] text-[var(--accent-bright)] flex items-center justify-center text-sm font-semibold mono shrink-0">
                   {getInitials(data.doctor.name)}
                 </div>
                 <div>
-                  <h2 className="text-lg font-medium text-[var(--text-primary)]">
+                  <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
                     {data.doctor.name}
                   </h2>
                   <p className="text-sm text-[var(--text-secondary)]">
@@ -930,40 +936,36 @@ export function DoctorPage({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="rounded-lg bg-[var(--surface-raised)] p-3 space-y-1">
-                  <span className="block text-[var(--text-muted)]">Email</span>
-                  <span className="block mono font-medium text-[var(--text-primary)]">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-5 border-t border-[var(--border)] pt-5 text-xs">
+                <div>
+                  <dt className="text-[var(--text-muted)]">Email</dt>
+                  <dd className="mono font-medium text-[var(--text-primary)] mt-1">
                     {user.email}
-                  </span>
+                  </dd>
                 </div>
-                <div className="rounded-lg bg-[var(--surface-raised)] p-3 space-y-1">
-                  <span className="block text-[var(--text-muted)]">
-                    Working days
-                  </span>
-                  <span className="block font-medium text-[var(--text-primary)]">
+                <div>
+                  <dt className="text-[var(--text-muted)]">Working days</dt>
+                  <dd className="font-medium text-[var(--text-primary)] mt-1">
                     {data.doctor.workingDays
                       .map((d) => WEEKDAY_NAMES[d - 1])
                       .join(", ")}
-                  </span>
+                  </dd>
                 </div>
-                <div className="rounded-lg bg-[var(--surface-raised)] p-3 space-y-1">
-                  <span className="block text-[var(--text-muted)]">
+                <div>
+                  <dt className="text-[var(--text-muted)]">
                     Clinic hours (PKT)
-                  </span>
-                  <span className="block mono tabular font-medium text-[var(--text-primary)]">
+                  </dt>
+                  <dd className="mono tabular font-semibold text-[var(--accent-ink)] mt-1">
                     {data.doctor.startTime} – {data.doctor.endTime}
-                  </span>
+                  </dd>
                 </div>
-                <div className="rounded-lg bg-[var(--surface-raised)] p-3 space-y-1">
-                  <span className="block text-[var(--text-muted)]">
-                    Slot duration
-                  </span>
-                  <span className="block mono tabular font-medium text-[var(--text-primary)]">
+                <div>
+                  <dt className="text-[var(--text-muted)]">Slot duration</dt>
+                  <dd className="mono tabular font-medium text-[var(--text-primary)] mt-1">
                     {data.doctor.slotMinutes} minutes
-                  </span>
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </section>
           )}
         </div>

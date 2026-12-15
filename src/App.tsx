@@ -117,8 +117,11 @@ export function App() {
   if (bootstrapping) {
     return (
       <div className="min-h-[100dvh] flex items-center justify-center bg-[var(--bg)] p-6">
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 py-4 text-sm text-[var(--text-secondary)]">
-          Loading ShifaCare Clinic portal
+        <div className="flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3.5 text-sm font-medium text-[var(--text-primary)]">
+          <span className="w-7 h-7 rounded-lg bg-[var(--ink-panel)] text-[var(--accent-bright)] flex items-center justify-center font-display font-bold text-sm">
+            S
+          </span>
+          <span>Loading ShifaCare Clinic portal</span>
         </div>
       </div>
     );

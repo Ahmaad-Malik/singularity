@@ -42,7 +42,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#161E3F]/40 backdrop-blur-[1px] p-4"
       onClick={() => {
         if (!loading) onCancel();
       }}
@@ -52,26 +52,28 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-md)] p-6 space-y-4"
+        className="w-full max-w-md rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-md)] p-6 space-y-4"
       >
         <div className="flex items-start gap-3">
           <div
             className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
               variant === "danger"
                 ? "bg-[var(--status-critical-bg)] text-[var(--status-critical)]"
-                : "bg-[var(--accent-soft)] text-[var(--accent)]"
+                : "bg-[var(--surface-raised)] text-[var(--ink-panel)]"
             }`}
           >
-            <AlertCircle className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+            <AlertCircle className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="space-y-1">
             <h2
               id="confirm-dialog-title"
-              className="text-base font-medium text-[var(--text-primary)]"
+              className="font-display text-base font-bold text-[var(--text-primary)]"
             >
               {title}
             </h2>
-            <p className="text-sm text-[var(--text-secondary)]">{description}</p>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              {description}
+            </p>
           </div>
         </div>
 
@@ -91,8 +93,8 @@ export function ConfirmDialog({
             onClick={onConfirm}
             className={
               variant === "danger"
-                ? "h-9 px-4 rounded-lg bg-[var(--status-critical)] hover:opacity-90 text-xs font-medium text-[var(--accent-contrast)] transition-opacity disabled:opacity-60 cursor-pointer"
-                : "h-9 px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-xs font-medium text-[var(--accent-contrast)] transition-colors disabled:opacity-60 cursor-pointer"
+                ? "h-9 px-4 rounded-lg bg-[var(--status-critical)] hover:opacity-90 text-xs font-semibold text-white transition-opacity disabled:opacity-60 cursor-pointer"
+                : "h-9 px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-white transition-colors disabled:opacity-60 cursor-pointer"
             }
           >
             {loading ? "Working..." : confirmLabel}

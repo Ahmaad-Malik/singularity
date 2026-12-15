@@ -349,10 +349,10 @@ export function PatientPage({
       )}
 
       {activeTab === "dashboard" && (
-        <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
-              <h1 className="text-2xl font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
                 Patient schedule
               </h1>
               <p className="text-sm text-[var(--text-secondary)]">
@@ -362,15 +362,15 @@ export function PatientPage({
             <button
               type="button"
               onClick={openBookingStart}
-              className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-sm font-medium text-[var(--accent-contrast)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-sm font-semibold text-white transition-colors cursor-pointer"
             >
-              <Plus className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+              <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
               <span>New booking</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.1fr)_minmax(380px,0.9fr)] gap-6 items-start">
-            <div className="space-y-6 min-w-0">
+          <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.08fr)_minmax(380px,0.92fr)] gap-8 items-start">
+            <div className="space-y-8 min-w-0">
               <ClinicCalendar
                 month={calendarMonth}
                 onChangeMonth={setCalendarMonth}
@@ -383,14 +383,15 @@ export function PatientPage({
                 bookedDates={bookedDates}
               />
 
-              <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-                <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
+              {/* Open Typographic Upcoming Appointments Ledger (No Enclosing Card) */}
+              <section className="space-y-3">
+                <div className="flex items-baseline justify-between gap-3">
                   <div>
-                    <h2 className="text-base font-medium text-[var(--text-primary)]">
+                    <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
                       Upcoming appointments
                     </h2>
                     {selectedDate && (
-                      <p className="text-xs text-[var(--text-secondary)]">
+                      <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                         Filtered to {formatDateLabelPKT(selectedDate)}
                       </p>
                     )}
@@ -399,7 +400,7 @@ export function PatientPage({
                     <button
                       type="button"
                       onClick={() => setSelectedDate(null)}
-                      className="h-8 px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-raised)] text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                      className="text-xs font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
                     >
                       Show all
                     </button>
@@ -407,7 +408,7 @@ export function PatientPage({
                     <button
                       type="button"
                       onClick={() => setActiveTab("appointments")}
-                      className="h-8 px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-raised)] text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                      className="text-xs font-semibold text-[var(--ink-panel)] hover:text-[var(--accent-ink)] cursor-pointer"
                     >
                       View all
                     </button>
@@ -415,11 +416,11 @@ export function PatientPage({
                 </div>
 
                 {loadingInitial ? (
-                  <div className="p-5 text-xs text-[var(--text-secondary)]">
+                  <div className="py-6 border-t border-[var(--border)] text-xs text-[var(--text-secondary)]">
                     Loading appointments...
                   </div>
                 ) : filteredDashboardAppointments.length === 0 ? (
-                  <div className="p-6 text-center space-y-2">
+                  <div className="py-8 border-y border-[var(--border)] text-center space-y-2">
                     <Calendar
                       className="w-4 h-4 mx-auto text-[var(--text-muted)]"
                       strokeWidth={1.5}
@@ -431,22 +432,23 @@ export function PatientPage({
                         : "No active appointments"}
                     </p>
                     <p className="text-xs text-[var(--text-secondary)]">
-                      Use the booking assistant to check available slots and confirm a visit
+                      Use the booking assistant to check available slots and
+                      confirm a visit
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto border-y border-[var(--border)]">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-[var(--border)] bg-[var(--surface-raised)] text-[var(--text-secondary)]">
-                          <th className="py-2 px-4 font-medium">Date</th>
-                          <th className="py-2 px-4 font-medium">Time</th>
-                          <th className="py-2 px-4 font-medium">Doctor</th>
-                          <th className="py-2 px-4 font-medium hidden sm:table-cell">
+                        <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
+                          <th className="py-2.5 pr-4 font-medium">Date</th>
+                          <th className="py-2.5 px-3 font-medium">Time</th>
+                          <th className="py-2.5 px-3 font-medium">Doctor</th>
+                          <th className="py-2.5 px-3 font-medium hidden sm:table-cell">
                             Speciality
                           </th>
-                          <th className="py-2 px-4 font-medium">Status</th>
-                          <th className="py-2 px-4 font-medium w-8">
+                          <th className="py-2.5 px-3 font-medium">Status</th>
+                          <th className="py-2.5 pl-3 font-medium w-8">
                             <span className="sr-only">Open</span>
                           </th>
                         </tr>
@@ -459,31 +461,31 @@ export function PatientPage({
                               setSelectedAppointmentId(appt.id);
                               setActiveTab("appointments");
                             }}
-                            className="hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
+                            className="hover:bg-[var(--surface-raised)]/65 transition-colors cursor-pointer"
                           >
-                            <td className="py-3 px-4 mono tabular text-[var(--text-primary)] whitespace-nowrap">
+                            <td className="py-3.5 pr-4 mono tabular text-[var(--text-primary)] whitespace-nowrap">
                               {formatDateLabelPKT(appt.startTime)}
                             </td>
-                            <td className="py-3 px-4 mono tabular font-medium text-[var(--accent)] whitespace-nowrap">
+                            <td className="py-3.5 px-3 mono tabular font-semibold text-[var(--accent-ink)] whitespace-nowrap">
                               {formatTimePKT(appt.startTime)}
                             </td>
-                            <td className="py-3 px-4 font-medium text-[var(--text-primary)] whitespace-nowrap">
+                            <td className="py-3.5 px-3 font-semibold text-[var(--text-primary)] whitespace-nowrap">
                               {appt.doctorName}
                             </td>
-                            <td className="py-3 px-4 text-[var(--text-secondary)] hidden sm:table-cell">
+                            <td className="py-3.5 px-3 text-[var(--text-secondary)] hidden sm:table-cell">
                               {appt.doctorSpeciality}
                             </td>
-                            <td className="py-3 px-4">
+                            <td className="py-3.5 px-3">
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--status-optimal-bg)] text-[var(--status-optimal)]">
                                 <CheckCircle2
-                                  className="w-4 h-4"
-                                  strokeWidth={1.5}
+                                  className="w-3.5 h-3.5"
+                                  strokeWidth={1.75}
                                   aria-hidden="true"
                                 />
                                 <span>Booked</span>
                               </span>
                             </td>
-                            <td className="py-3 px-4 text-[var(--text-muted)]">
+                            <td className="py-3.5 pl-3 text-[var(--text-muted)]">
                               <ChevronRight
                                 className="w-4 h-4"
                                 strokeWidth={1.5}
@@ -524,7 +526,7 @@ export function PatientPage({
       )}
 
       {activeTab === "assistant" && (
-        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-8 items-start">
           <AssistantPanel
             user={user}
             messages={messages}
@@ -544,10 +546,10 @@ export function PatientPage({
             mode="embedded"
           />
 
-          <aside className="space-y-5">
-            <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-medium text-[var(--text-primary)]">
+          <aside className="space-y-6">
+            <section className="space-y-3">
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+                <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
                   My appointments
                 </h2>
                 <span className="mono tabular text-xs text-[var(--text-muted)]">
@@ -560,19 +562,16 @@ export function PatientPage({
                   No active appointments booked
                 </p>
               ) : (
-                <ul className="space-y-2">
+                <ul className="divide-y divide-[var(--border)]">
                   {appointments.map((appt) => (
-                    <li
-                      key={appt.id}
-                      className="rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] p-3 space-y-1"
-                    >
-                      <p className="text-xs font-medium text-[var(--text-primary)]">
+                    <li key={appt.id} className="py-3 space-y-1">
+                      <p className="text-xs font-semibold text-[var(--text-primary)]">
                         {appt.doctorName}
                       </p>
                       <p className="text-xs text-[var(--text-secondary)]">
                         {appt.doctorSpeciality}
                       </p>
-                      <p className="mono tabular text-xs font-medium text-[var(--accent)]">
+                      <p className="mono tabular text-xs font-semibold text-[var(--accent-ink)]">
                         {formatFullDateTimePKT(appt.startTime)}
                       </p>
                     </li>
@@ -581,17 +580,14 @@ export function PatientPage({
               )}
             </section>
 
-            <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-              <h2 className="text-sm font-medium text-[var(--text-primary)]">
+            <section className="space-y-3 border-t border-[var(--border)] pt-5">
+              <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
                 Clinic doctors and hours
               </h2>
-              <ul className="space-y-2">
+              <ul className="divide-y divide-[var(--border)]">
                 {doctors.map((doc) => (
-                  <li
-                    key={doc.id}
-                    className="rounded-lg border border-[var(--border)] p-3 space-y-1"
-                  >
-                    <p className="text-xs font-medium text-[var(--text-primary)]">
+                  <li key={doc.id} className="py-3 space-y-1">
+                    <p className="text-xs font-semibold text-[var(--text-primary)]">
                       {doc.name}
                     </p>
                     <p className="text-xs text-[var(--text-secondary)]">
@@ -614,9 +610,9 @@ export function PatientPage({
 
       {activeTab === "appointments" && (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
-              <h1 className="text-2xl font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+              <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
                 Appointments
               </h1>
               <p className="text-sm text-[var(--text-secondary)]">
@@ -626,15 +622,15 @@ export function PatientPage({
             <button
               type="button"
               onClick={openBookingStart}
-              className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-sm font-medium text-[var(--accent-contrast)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-sm font-semibold text-white transition-colors cursor-pointer"
             >
-              <Plus className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+              <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
               <span>New booking</span>
             </button>
           </div>
 
           {loadingInitial ? (
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-xs text-[var(--text-secondary)]">
+            <div className="py-8 border-y border-[var(--border)] text-xs text-[var(--text-secondary)]">
               Loading appointments...
             </div>
           ) : appointments.length === 0 ? (
@@ -645,7 +641,7 @@ export function PatientPage({
                 aria-hidden="true"
               />
               <div className="space-y-1">
-                <h2 className="text-base font-medium text-[var(--text-primary)]">
+                <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
                   No appointments scheduled
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)]">
@@ -655,32 +651,30 @@ export function PatientPage({
               <button
                 type="button"
                 onClick={openBookingStart}
-                className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-xs font-medium text-[var(--accent-contrast)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-white transition-colors cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 <span>Ask assistant to book</span>
               </button>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="border-y border-[var(--border)] divide-y divide-[var(--border)] bg-[var(--surface)] rounded-xl border px-5">
               {appointments.map((appt) => {
                 const isSelected = selectedAppointmentId === appt.id;
                 return (
                   <article
                     key={appt.id}
-                    className={`rounded-xl border bg-[var(--surface)] p-5 space-y-4 ${
-                      isSelected
-                        ? "border-[var(--accent)]"
-                        : "border-[var(--border)]"
+                    className={`py-5 space-y-4 ${
+                      isSelected ? "border-l-4 border-l-[var(--accent)] pl-4 -ml-5 pr-1" : ""
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center text-xs font-medium mono shrink-0">
+                        <div className="w-10 h-10 rounded-lg bg-[var(--ink-panel)] text-[var(--accent-bright)] flex items-center justify-center text-xs font-semibold mono shrink-0">
                           {getInitials(appt.doctorName)}
                         </div>
                         <div className="space-y-0.5">
-                          <h2 className="text-base font-medium text-[var(--text-primary)]">
+                          <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
                             {appt.doctorName}
                           </h2>
                           <p className="text-xs text-[var(--text-secondary)]">
@@ -689,43 +683,41 @@ export function PatientPage({
                         </div>
                       </div>
 
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--status-optimal-bg)] text-[var(--status-optimal)]">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--status-optimal-bg)] text-[var(--status-optimal)]">
                         <CheckCircle2
-                          className="w-4 h-4"
-                          strokeWidth={1.5}
+                          className="w-3.5 h-3.5"
+                          strokeWidth={1.75}
                           aria-hidden="true"
                         />
                         <span>Booked</span>
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="rounded-lg bg-[var(--surface-raised)] p-3 space-y-1">
-                        <span className="block text-xs text-[var(--text-muted)]">
+                    <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1 border-t border-[var(--border)] text-xs">
+                      <div>
+                        <dt className="text-[var(--text-muted)]">
                           Date and time (PKT)
-                        </span>
-                        <span className="block mono tabular text-xs font-medium text-[var(--accent)]">
+                        </dt>
+                        <dd className="mono tabular font-semibold text-[var(--accent-ink)] mt-0.5">
                           {formatFullDateTimePKT(appt.startTime)}
-                        </span>
+                        </dd>
                       </div>
-                      <div className="rounded-lg bg-[var(--surface-raised)] p-3 space-y-1">
-                        <span className="block text-xs text-[var(--text-muted)]">
+                      <div>
+                        <dt className="text-[var(--text-muted)]">
                           Visit duration
-                        </span>
-                        <span className="block mono tabular text-xs font-medium text-[var(--text-primary)]">
+                        </dt>
+                        <dd className="mono tabular font-medium text-[var(--text-primary)] mt-0.5">
                           {formatTimePKT(appt.startTime)} –{" "}
                           {formatTimePKT(appt.endTime)} (30 min)
-                        </span>
+                        </dd>
                       </div>
-                      <div className="rounded-lg bg-[var(--surface-raised)] p-3 space-y-1">
-                        <span className="block text-xs text-[var(--text-muted)]">
-                          Reason
-                        </span>
-                        <span className="block text-xs font-medium text-[var(--text-primary)]">
+                      <div>
+                        <dt className="text-[var(--text-muted)]">Reason</dt>
+                        <dd className="font-medium text-[var(--text-primary)] mt-0.5">
                           {appt.reason || "Consultation"}
-                        </span>
+                        </dd>
                       </div>
-                    </div>
+                    </dl>
 
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       <button
@@ -735,7 +727,7 @@ export function PatientPage({
                             `I want to reschedule my appointment with ${appt.doctorName} on ${formatFullDateTimePKT(appt.startTime)}`,
                           )
                         }
-                        className="h-9 px-4 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--surface-raised)] text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                        className="h-9 px-4 rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] hover:bg-[var(--surface-raised)] text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
                       >
                         Reschedule
                       </button>
@@ -762,7 +754,7 @@ export function PatientPage({
       {activeTab === "doctors" && (
         <div className="space-y-6">
           <div className="space-y-1">
-            <h1 className="text-2xl font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+            <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
               Clinic doctors
             </h1>
             <p className="text-sm text-[var(--text-secondary)]">
@@ -770,11 +762,11 @@ export function PatientPage({
             </p>
           </div>
 
-          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1">
+          <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-[var(--border)]">
+            <div className="space-y-1.5">
               <label
                 htmlFor="doctor-search"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
                 Search doctors
               </label>
@@ -790,15 +782,15 @@ export function PatientPage({
                   value={doctorSearch}
                   onChange={(e) => setDoctorSearch(e.target.value)}
                   placeholder="Search by name or speciality"
-                  className="w-full h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] pl-9 pr-3 text-sm text-[var(--text-primary)]"
+                  className="w-full h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] pl-9 pr-3 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label
                 htmlFor="doctor-speciality-filter"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
                 Speciality
               </label>
@@ -806,7 +798,7 @@ export function PatientPage({
                 id="doctor-speciality-filter"
                 value={doctorSpecialityFilter}
                 onChange={(e) => setDoctorSpecialityFilter(e.target.value)}
-                className="w-full h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm text-[var(--text-primary)]"
+                className="w-full h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               >
                 {specialities.map((spec) => (
                   <option key={spec} value={spec}>
@@ -818,7 +810,7 @@ export function PatientPage({
           </section>
 
           {filteredDoctors.length === 0 ? (
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center space-y-3">
+            <div className="py-8 border-b border-[var(--border)] text-center space-y-3">
               <p className="text-sm font-medium text-[var(--text-primary)]">
                 No matching doctors
               </p>
@@ -834,64 +826,65 @@ export function PatientPage({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            /* Horizontal Physician Directory Ledger (Zero 3-Cards-in-a-Row) */
+            <div className="divide-y divide-[var(--border)] border-b border-[var(--border)]">
               {filteredDoctors.map((doc) => (
                 <article
                   key={doc.id}
-                  className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 flex flex-col justify-between gap-4"
+                  className="py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center text-xs font-medium mono shrink-0">
-                        {getInitials(doc.name)}
-                      </div>
-                      <div>
-                        <h2 className="text-base font-medium text-[var(--text-primary)]">
-                          {doc.name}
-                        </h2>
-                        <p className="text-xs text-[var(--text-secondary)]">
-                          {doc.speciality}
-                        </p>
-                      </div>
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div className="w-11 h-11 rounded-lg bg-[var(--ink-panel)] text-[var(--accent-bright)] flex items-center justify-center text-xs font-semibold mono shrink-0">
+                      {getInitials(doc.name)}
                     </div>
-
-                    <div className="space-y-2 text-xs">
-                      <div className="flex justify-between gap-2">
-                        <span className="text-[var(--text-muted)]">
-                          Working days
-                        </span>
-                        <span className="font-medium text-[var(--text-primary)] text-right">
-                          {formatWorkingDays(doc.workingDays)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <span className="text-[var(--text-muted)]">Hours</span>
-                        <span className="mono tabular font-medium text-[var(--text-primary)]">
-                          {doc.startTime}–{doc.endTime} PKT
-                        </span>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <span className="text-[var(--text-muted)]">
-                          Visit length
-                        </span>
-                        <span className="mono tabular font-medium text-[var(--text-primary)]">
-                          {doc.slotMinutes}-min visits
-                        </span>
-                      </div>
+                    <div className="min-w-0">
+                      <h2 className="font-display text-lg font-bold text-[var(--text-primary)] truncate">
+                        {doc.name}
+                      </h2>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        {doc.speciality}
+                      </p>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      triggerAssistantPrompt(
-                        `What slots are available with ${doc.name}?`,
-                      )
-                    }
-                    className="w-full h-9 px-4 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--accent-soft)] hover:border-[var(--accent)] text-xs font-medium text-[var(--accent)] transition-colors cursor-pointer"
-                  >
-                    Check available slots
-                  </button>
+                  <div className="flex flex-wrap items-center gap-6 lg:gap-10 text-xs">
+                    <div>
+                      <span className="block text-[var(--text-muted)]">
+                        Working days
+                      </span>
+                      <span className="font-medium text-[var(--text-primary)]">
+                        {formatWorkingDays(doc.workingDays)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[var(--text-muted)]">
+                        Clinic hours (PKT)
+                      </span>
+                      <span className="mono tabular font-semibold text-[var(--ink-panel)]">
+                        {doc.startTime}–{doc.endTime}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-[var(--text-muted)]">
+                        Visit unit
+                      </span>
+                      <span className="mono tabular font-medium text-[var(--text-primary)]">
+                        {doc.slotMinutes} min
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        triggerAssistantPrompt(
+                          `What slots are available with ${doc.name}?`,
+                        )
+                      }
+                      className="h-9 px-4 rounded-lg bg-[var(--ink-panel)] hover:bg-[var(--accent)] text-xs font-semibold text-white transition-colors cursor-pointer shrink-0"
+                    >
+                      Check available slots
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>
@@ -904,13 +897,17 @@ export function PatientPage({
           <button
             type="button"
             onClick={() => setAssistantDrawerOpen(true)}
-            className="fixed right-6 bottom-6 z-30 h-11 px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] shadow-[var(--shadow-md)] inline-flex items-center gap-2 text-sm font-medium transition-colors cursor-pointer"
+            className="fixed right-6 bottom-6 z-30 h-11 px-4 rounded-xl bg-[var(--ink-panel)] hover:bg-[var(--accent)] text-white shadow-[var(--shadow-md)] inline-flex items-center gap-2 text-sm font-semibold transition-colors cursor-pointer"
           >
-            <MessageSquare className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+            <MessageSquare
+              className="w-4 h-4 text-[var(--accent-bright)]"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
             <span>Booking assistant</span>
             {pendingProposal?.status === "PENDING" && (
               <span
-                className="w-2 h-2 rounded-full bg-[var(--status-watch-bg)]"
+                className="w-2 h-2 rounded-full bg-[var(--accent-bright)]"
                 aria-label="Pending proposal"
               />
             )}
@@ -919,7 +916,7 @@ export function PatientPage({
 
       {assistantDrawerOpen && (
         <div
-          className="fixed inset-0 z-40 flex justify-end bg-black/30"
+          className="fixed inset-0 z-40 flex justify-end bg-[#161E3F]/40 backdrop-blur-[1px]"
           onClick={() => setAssistantDrawerOpen(false)}
         >
           <div
@@ -927,7 +924,7 @@ export function PatientPage({
             aria-modal="true"
             aria-label="Booking assistant"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md h-full bg-[var(--surface)] border-l border-[var(--border)] shadow-[var(--shadow-md)]"
+            className="w-full max-w-md h-full bg-[var(--surface)] border-l border-[var(--border-strong)] shadow-[var(--shadow-md)]"
           >
             <AssistantPanel
               user={user}

@@ -18,7 +18,10 @@ import type {
   SlotOption,
   UserSession,
 } from "../../shared/contracts.ts";
-import { formatFullDateTimePKT, formatShortDateTimePKT } from "../lib/api.ts";
+import {
+  formatFullDateTimePKT,
+  formatShortDateTimePKT,
+} from "../lib/api.ts";
 
 interface AssistantPanelProps {
   user: UserSession;
@@ -96,31 +99,32 @@ export function AssistantPanel({
       className={
         mode === "drawer"
           ? "flex flex-col h-full bg-[var(--surface)]"
-          : "flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] min-h-[540px] lg:h-[calc(100dvh-180px)]"
+          : "flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden min-h-[540px] lg:h-[calc(100dvh-160px)]"
       }
     >
-      <div className="px-5 py-3 border-b border-[var(--border)] flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
+      {/* Signature Midnight Indigo Assistant Header */}
+      <div className="bg-[var(--ink-panel)] text-white px-5 py-3.5 flex items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <MessageSquare
-            className="w-4 h-4 text-[var(--accent)] shrink-0"
-            strokeWidth={1.5}
+            className="w-4 h-4 text-[var(--accent-bright)] shrink-0"
+            strokeWidth={1.75}
             aria-hidden="true"
           />
-          <h2 className="text-sm font-medium text-[var(--text-primary)] truncate">
+          <h2 className="font-display text-base font-bold tracking-[-0.01em] truncate">
             Booking assistant
           </h2>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <span className="hidden sm:inline text-xs text-[var(--text-muted)]">
-            Confirmation required before changes
+          <span className="hidden sm:inline mono text-[11px] text-[var(--accent-bright)]">
+            Confirmation required
           </span>
           {mode === "drawer" && onClose && (
             <button
               type="button"
               onClick={onClose}
               aria-label="Close booking assistant"
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-white/80 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -128,20 +132,23 @@ export function AssistantPanel({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 md:p-5 space-y-4" aria-live="polite">
+      <div
+        className="flex-1 overflow-y-auto p-4 md:p-5 space-y-4"
+        aria-live="polite"
+      >
         {loadingInitial && messages.length === 0 ? (
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] p-4 text-xs text-[var(--text-secondary)]">
+          <div className="rounded-xl bg-[var(--surface-raised)] p-4 text-xs text-[var(--text-secondary)]">
             Loading conversation history...
           </div>
         ) : messages.length === 0 ? (
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] p-5 space-y-4">
+          <div className="rounded-xl bg-[var(--surface-raised)] p-5 space-y-4">
             <div className="space-y-1">
-              <p className="text-sm font-medium text-[var(--text-primary)]">
+              <p className="font-display text-sm font-semibold text-[var(--text-primary)]">
                 Clinic scheduling for {user.name}
               </p>
               <p className="text-xs text-[var(--text-secondary)]">
-                Ask in English or Roman Urdu to check doctor availability, book,
-                reschedule, or cancel a visit
+                Ask in English or Roman Urdu to check doctor availability,
+                book, reschedule, or cancel a visit
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -151,7 +158,7 @@ export function AssistantPanel({
                   type="button"
                   disabled={streaming}
                   onClick={() => onSendMessage(prompt)}
-                  className="text-left text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] text-[var(--text-primary)] transition-colors cursor-pointer"
+                  className="text-left text-xs px-3 py-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--ink-panel)] hover:text-white text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                   {prompt}
                 </button>
@@ -172,19 +179,25 @@ export function AssistantPanel({
               <div
                 className={
                   isUser
-                    ? "max-w-[85%] md:max-w-[75%] rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)] px-4 py-2 text-sm"
+                    ? "max-w-[85%] md:max-w-[78%] rounded-xl bg-[var(--ink-panel)] text-white px-4 py-2.5 text-sm"
                     : isEmergency
-                      ? "max-w-[92%] md:max-w-[85%] rounded-xl border border-[var(--status-critical)] bg-[var(--status-critical-bg)] text-[var(--status-critical)] px-4 py-3 text-sm space-y-2"
-                      : "max-w-[92%] md:max-w-[85%] rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] text-[var(--text-primary)] px-4 py-3 text-sm space-y-2"
+                      ? "max-w-[92%] md:max-w-[88%] rounded-xl border border-[var(--status-critical)] bg-[var(--status-critical-bg)] text-[var(--status-critical)] px-4 py-3 text-sm space-y-2"
+                      : "max-w-[92%] md:max-w-[88%] rounded-xl bg-[var(--surface-raised)] text-[var(--text-primary)] px-4 py-3 text-sm space-y-2"
                 }
               >
                 {isEmergency && (
-                  <div className="flex items-center gap-2 text-xs font-medium">
-                    <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  <div className="flex items-center gap-2 text-xs font-semibold">
+                    <AlertTriangle
+                      className="w-4 h-4 shrink-0"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                     <span>Urgent safety notice</span>
                   </div>
                 )}
-                <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                <p className="whitespace-pre-wrap leading-relaxed">
+                  {msg.content}
+                </p>
 
                 {!isUser && msg.provenance && (
                   <div className="pt-2 flex items-center justify-between gap-3 border-t border-[var(--border)]">
@@ -194,9 +207,13 @@ export function AssistantPanel({
                     <button
                       type="button"
                       onClick={() => onInspectProvenance(msg.provenance!)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
                     >
-                      <ShieldCheck className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                      <ShieldCheck
+                        className="w-4 h-4"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
                       <span>Inspect provenance</span>
                     </button>
                   </div>
@@ -207,31 +224,37 @@ export function AssistantPanel({
         })}
 
         {pendingProposal && pendingProposal.status === "PENDING" && (
-          <div className="rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] p-4 space-y-3">
+          <div className="rounded-xl border-2 border-[var(--accent-bright)] bg-[var(--bg)] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Clock
-                  className="w-4 h-4 text-[var(--status-watch)]"
-                  strokeWidth={1.5}
+                  className="w-4 h-4 text-[var(--accent-ink)]"
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <span className="text-xs font-medium text-[var(--text-primary)]">
-                  Pending {formatActionLabel(pendingProposal.action)} confirmation
+                <span className="font-display text-xs font-bold text-[var(--accent-ink)]">
+                  Pending {formatActionLabel(pendingProposal.action)}{" "}
+                  confirmation
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => onInspectProvenance(pendingProposal.provenance)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-ink)] hover:underline cursor-pointer"
               >
-                <ShieldCheck className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                <ShieldCheck
+                  className="w-4 h-4"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 <span>Provenance</span>
               </button>
             </div>
 
-            <div className="rounded-lg bg-[var(--surface)] border border-[var(--border)] p-3 space-y-2 text-xs">
-              <p className="font-medium text-[var(--text-primary)]">
-                {pendingProposal.doctorName} ({pendingProposal.doctorSpeciality})
+            <div className="rounded-lg bg-[var(--surface)] border border-[var(--border)] p-3 space-y-1.5 text-xs">
+              <p className="font-semibold text-[var(--text-primary)]">
+                {pendingProposal.doctorName} ({pendingProposal.doctorSpeciality}
+                )
               </p>
               {pendingProposal.oldStart && (
                 <p className="text-[var(--text-secondary)]">
@@ -244,7 +267,7 @@ export function AssistantPanel({
               {pendingProposal.newStart && (
                 <p className="text-[var(--text-primary)]">
                   Proposed slot:{" "}
-                  <span className="mono tabular font-medium text-[var(--accent)]">
+                  <span className="mono tabular font-semibold text-[var(--accent-ink)]">
                     {formatFullDateTimePKT(pendingProposal.newStart)}
                   </span>
                 </p>
@@ -278,7 +301,7 @@ export function AssistantPanel({
                               `Please propose ${pendingProposal.doctorName} on ${slot.label} instead`,
                             )
                           }
-                          className="px-3 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] mono tabular text-xs font-medium cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] mono tabular text-xs font-medium cursor-pointer"
                         >
                           {formatShortDateTimePKT(slot.startTime)}
                         </button>
@@ -294,10 +317,16 @@ export function AssistantPanel({
                 type="button"
                 disabled={proposalActionLoading}
                 onClick={() => onConfirmProposal(pendingProposal.id)}
-                className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-xs font-medium text-[var(--accent-contrast)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-60 text-xs font-semibold text-white transition-colors cursor-pointer"
               >
-                <CheckCircle2 className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                <span>{proposalActionLoading ? "Confirming..." : "Confirm change"}</span>
+                <CheckCircle2
+                  className="w-4 h-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>
+                  {proposalActionLoading ? "Confirming..." : "Confirm change"}
+                </span>
               </button>
               <button
                 type="button"
@@ -305,7 +334,11 @@ export function AssistantPanel({
                 onClick={() => onCancelProposal(pendingProposal.id)}
                 className="inline-flex items-center gap-2 h-9 px-4 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--surface-raised)] disabled:opacity-60 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
               >
-                <XCircle className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                <XCircle
+                  className="w-4 h-4"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 <span>Cancel</span>
               </button>
             </div>
@@ -315,8 +348,8 @@ export function AssistantPanel({
         {streamStatus && (
           <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-xs text-[var(--text-secondary)]">
             <Loader2
-              className="w-4 h-4 animate-spin text-[var(--accent)]"
-              strokeWidth={1.5}
+              className="w-4 h-4 animate-spin text-[var(--accent-ink)]"
+              strokeWidth={1.75}
               aria-hidden="true"
             />
             <span>{streamStatus}</span>
@@ -340,7 +373,7 @@ export function AssistantPanel({
         <div ref={chatEndRef} />
       </div>
 
-      <div className="border-t border-[var(--border)] p-4 space-y-2 bg-[var(--surface)] rounded-b-xl">
+      <div className="border-t border-[var(--border)] p-4 space-y-2 bg-[var(--surface)]">
         <form onSubmit={handleSubmit} className="flex gap-2">
           <label htmlFor={`assistant-input-${mode}`} className="sr-only">
             Message booking assistant
@@ -352,12 +385,12 @@ export function AssistantPanel({
             disabled={streaming}
             onChange={(e) => onInputChange(e.target.value)}
             placeholder="Message booking assistant (English or Roman Urdu)"
-            className="flex-1 h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm text-[var(--text-primary)] disabled:opacity-60"
+            className="flex-1 h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-3 text-sm text-[var(--text-primary)] focus:bg-[var(--surface)] focus:border-[var(--accent)] focus:outline-none disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={streaming || !inputText.trim()}
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-sm font-medium text-[var(--accent-contrast)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[var(--ink-panel)] hover:bg-[var(--accent)] disabled:opacity-50 text-sm font-semibold text-white transition-colors cursor-pointer"
           >
             <Send className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
             <span className="hidden sm:inline">Send</span>

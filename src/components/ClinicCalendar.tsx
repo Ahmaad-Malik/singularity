@@ -1,5 +1,9 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { formatDateLabelPKT, formatMonthYearUTC, shiftMonthYm } from "../lib/api.ts";
+import {
+  formatDateLabelPKT,
+  formatMonthYearUTC,
+  shiftMonthYm,
+} from "../lib/api.ts";
 
 export interface DoctorCalendarDayStat {
   booked: number;
@@ -42,7 +46,7 @@ export function ClinicCalendar({
   return (
     <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-base font-medium text-[var(--text-primary)]">
+        <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)]">
           {formatMonthYearUTC(month)}
         </h2>
         <div className="flex items-center gap-2">
@@ -50,7 +54,7 @@ export function ClinicCalendar({
             type="button"
             aria-label="Previous month"
             onClick={() => onChangeMonth(shiftMonthYm(month, -1))}
-            className="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-raised)] flex items-center justify-center text-[var(--text-secondary)] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--bg)] hover:bg-[var(--surface-raised)] flex items-center justify-center text-[var(--text-secondary)] transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
@@ -58,16 +62,19 @@ export function ClinicCalendar({
             type="button"
             aria-label="Next month"
             onClick={() => onChangeMonth(shiftMonthYm(month, 1))}
-            className="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-raised)] flex items-center justify-center text-[var(--text-secondary)] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--bg)] hover:bg-[var(--surface-raised)] flex items-center justify-center text-[var(--text-secondary)] transition-colors cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center">
+      <div className="grid grid-cols-7 gap-1.5 text-center">
         {WEEKDAYS.map((day) => (
-          <div key={day} className="py-1 text-xs text-[var(--text-muted)]">
+          <div
+            key={day}
+            className="py-1 text-xs font-medium text-[var(--text-muted)]"
+          >
             {day}
           </div>
         ))}
@@ -81,13 +88,15 @@ export function ClinicCalendar({
           const ymd = `${month}-${String(dayNum).padStart(2, "0")}`;
           const isToday = ymd === clinicToday;
           const isSelected = ymd === selectedDate;
-          const weekdayIso = ((idx % 7) + 1); // 1=Mon .. 7=Sun
+          const weekdayIso = (idx % 7) + 1; // 1=Mon .. 7=Sun
           const isWeekend = weekdayIso === 6 || weekdayIso === 7;
 
-          const hasPatientBooking = mode === "patient" && (bookedDates?.has(ymd) ?? false);
+          const hasPatientBooking =
+            mode === "patient" && (bookedDates?.has(ymd) ?? false);
           const stat = mode === "doctor" ? dayStats?.[ymd] : undefined;
           const isDoctorWorking =
-            stat?.isDoctorWorking ?? (workingDays ? workingDays.includes(weekdayIso) : !isWeekend);
+            stat?.isDoctorWorking ??
+            (workingDays ? workingDays.includes(weekdayIso) : !isWeekend);
           const isClinicOpen = stat?.isClinicOpen ?? !isWeekend;
 
           let subLabel = "";
@@ -112,19 +121,19 @@ export function ClinicCalendar({
               aria-pressed={isSelected}
               className={
                 isSelected
-                  ? `${mode === "doctor" ? "h-12" : "h-10"} rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] flex flex-col items-center justify-center gap-0.5 text-xs font-medium mono tabular transition-colors cursor-pointer`
+                  ? `${mode === "doctor" ? "h-12" : "h-11"} rounded-lg bg-[var(--accent)] text-white flex flex-col items-center justify-center gap-0.5 text-xs font-semibold mono tabular transition-colors cursor-pointer`
                   : isToday
-                    ? `${mode === "doctor" ? "h-12" : "h-10"} rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] flex flex-col items-center justify-center gap-0.5 text-xs font-medium mono tabular transition-colors cursor-pointer`
+                    ? `${mode === "doctor" ? "h-12" : "h-11"} rounded-lg bg-[var(--ink-panel)] text-white flex flex-col items-center justify-center gap-0.5 text-xs font-semibold mono tabular transition-colors cursor-pointer`
                     : isWeekend
-                      ? `${mode === "doctor" ? "h-12" : "h-10"} rounded-lg bg-[var(--surface-raised)] text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] flex flex-col items-center justify-center gap-0.5 text-xs mono tabular transition-colors cursor-pointer`
-                      : `${mode === "doctor" ? "h-12" : "h-10"} rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] flex flex-col items-center justify-center gap-0.5 text-xs mono tabular transition-colors cursor-pointer`
+                      ? `${mode === "doctor" ? "h-12" : "h-11"} rounded-lg bg-[var(--surface-raised)]/45 text-[var(--text-muted)] hover:bg-[var(--surface-raised)] flex flex-col items-center justify-center gap-0.5 text-xs mono tabular transition-colors cursor-pointer`
+                      : `${mode === "doctor" ? "h-12" : "h-11"} rounded-lg bg-[var(--bg)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)] flex flex-col items-center justify-center gap-0.5 text-xs font-medium mono tabular transition-colors cursor-pointer`
               }
             >
               <span>{dayNum}</span>
               {mode === "patient" && hasPatientBooking && (
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    isSelected ? "bg-[var(--accent-contrast)]" : "bg-[var(--accent)]"
+                    isSelected ? "bg-white" : "bg-[var(--accent-bright)]"
                   }`}
                   aria-hidden="true"
                 />
@@ -132,10 +141,10 @@ export function ClinicCalendar({
               {mode === "doctor" && (
                 <span
                   className={`text-[10px] leading-none ${
-                    isSelected
-                      ? "text-[var(--accent-contrast)] opacity-90"
+                    isSelected || isToday
+                      ? "text-white/90"
                       : stat?.loaded && stat.booked > 0
-                        ? "text-[var(--accent)] font-medium"
+                        ? "text-[var(--accent-ink)] font-semibold"
                         : "text-[var(--text-muted)]"
                   }`}
                 >
@@ -149,16 +158,16 @@ export function ClinicCalendar({
 
       <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[var(--border)] text-xs text-[var(--text-muted)]">
         <span className="inline-flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[var(--accent-soft)] border border-[var(--accent)]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[var(--ink-panel)]" />
           <span>Today</span>
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-          <span>{mode === "patient" ? "Booked appointment" : "Selected day"}</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-bright)]" />
+          <span>{mode === "patient" ? "Booked visit" : "Selected day"}</span>
         </span>
         {mode === "doctor" && (
           <span className="inline-flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-strong)]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-strong)]" />
             <span>Closed or off day</span>
           </span>
         )}
