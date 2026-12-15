@@ -28,7 +28,7 @@ export function getPool(): pg.Pool {
     connectionString,
     max: 5,
     idleTimeoutMillis: 10000,
-    connectionTimeoutMillis: 10000,
+    connectionTimeoutMillis: 20000,
     ssl: shouldUseSsl(connectionString)
       ? { rejectUnauthorized: false }
       : undefined,

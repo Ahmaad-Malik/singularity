@@ -1,21 +1,25 @@
 /* Locked visual tokens for ShifaCare Family Clinic */
 :root {
-  --bg: #F8FAFC;
+  --bg: #F7F8F7;
   --surface: #FFFFFF;
-  --surface-raised: #F1F5F9;
-  --border: rgba(15, 23, 42, 0.10);
-  --border-strong: rgba(15, 23, 42, 0.18);
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
-  --accent: #0F766E;
-  --accent-hover: #115E59;
-  --accent-soft: #F0FDFA;
+  --surface-raised: #F1F3F2;
+  --surface-subtle: #E7ECE9;
+  --border: rgba(18, 28, 22, 0.08);
+  --border-strong: rgba(18, 28, 22, 0.16);
+  --text-primary: #121C16;
+  --text-secondary: #47544D;
+  --text-muted: #637069;
+  --accent: #1B4332;
+  --accent-hover: #122E22;
+  --accent-soft: #ECF3EF;
   --accent-contrast: #FFFFFF;
-  --status-optimal: #15803D;
-  --status-optimal-bg: #F0FDF4;
-  --status-watch: #B45309;
-  --status-watch-bg: #FFFBEB;
-  --status-critical: #B91C1C;
-  --status-critical-bg: #FEF2F2;
+  --status-optimal: #1E6B45;
+  --status-optimal-bg: #EDF7F1;
+  --status-watch: #9A5B13;
+  --status-watch-bg: #FDF6EB;
+  --status-critical: #B42318;
+  --status-critical-bg: #FEF3F2;
+  --shadow-sm: 0 1px 2px rgba(18, 28, 22, 0.05);
+  --shadow-md: 0 8px 24px rgba(18, 28, 22, 0.08);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

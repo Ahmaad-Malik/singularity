@@ -56,7 +56,7 @@ function getConfiguredProviders(): ProviderConfig[] {
         name: "gemini",
         apiKey,
         baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
-        model: process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash",
+        model: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
       };
     },
     groq: () => {
@@ -95,7 +95,19 @@ function getConfiguredProviders(): ProviderConfig[] {
   const configs: ProviderConfig[] = [];
   for (const name of ordered) {
     const cfg = catalog[name]();
-    if (cfg) configs.push(cfg);
+    if (cfg) {
+      configs.push(cfg);
+      if (name === "gemini") {
+        const backupModel =
+          cfg.model === "gemini-3.5-flash"
+            ? "gemini-3.5-flash-lite"
+            : "gemini-3.5-flash";
+        configs.push({
+          ...cfg,
+          model: backupModel,
+        });
+      }
+    }
   }
   return configs;
 }
@@ -282,8 +294,8 @@ async function runWithProvider(
   const client = new OpenAI({
     apiKey: provider.apiKey,
     baseURL: provider.baseURL,
-    timeout: 25000,
-    maxRetries: 0,
+    timeout: 45000,
+    maxRetries: 1,
   });
 
   const doctors = await listDoctors();
@@ -311,11 +323,19 @@ async function runWithProvider(
   let latestProvenance: Provenance | null = null;
   let appointmentsUpdated = false;
 
+  const availableTools = input.pendingProposal
+    ? CLINIC_TOOLS
+    : CLINIC_TOOLS.filter(
+        (t) =>
+          t.type !== "function" ||
+          t.function.name !== "respond_to_pending_proposal",
+      );
+
   for (let step = 0; step < 6; step += 1) {
     const completion = await client.chat.completions.create({
       model: provider.model,
       messages,
-      tools: CLINIC_TOOLS,
+      tools: availableTools,
       tool_choice: "auto",
       temperature: 0.2,
     });
@@ -465,52 +485,60 @@ async function runWithProvider(
           };
         }
       } else if (fnName === "respond_to_pending_proposal") {
-        const decision = String(args.decision || "").toLowerCase();
-        const pending = await getPendingProposal(input.patientEmail);
-        if (!pending) {
+        if (!input.pendingProposal) {
           toolOutput = {
             ok: false,
-            error: "There is no pending appointment proposal to confirm or cancel.",
+            error:
+              "No prior pending proposal existed before this message. Present the confirmation card to the patient and wait for their next reply.",
           };
-        } else if (decision === "confirm") {
-          input.onStatus("Confirming your appointment change...");
-          const confirmed = await confirmProposalForPatient({
-            patientEmail: input.patientEmail,
-            proposalId: pending.id,
-            actorRole: "patient",
-          });
-          if (confirmed.ok) {
-            latestProposal = confirmed.proposal;
-            latestProvenance = confirmed.proposal.provenance;
-            appointmentsUpdated = true;
-            toolOutput = {
-              ok: true,
-              status: "CONFIRMED",
-              appointment: {
-                doctorName: confirmed.appointment.doctorName,
-                time: formatFullDateTime(confirmed.appointment.startTime),
-                status: confirmed.appointment.status,
-              },
-            };
-          } else {
+        } else {
+          const decision = String(args.decision || "").toLowerCase();
+          const pending = await getPendingProposal(input.patientEmail);
+          if (!pending) {
             toolOutput = {
               ok: false,
-              error: confirmed.error,
-              nearestSlots: confirmed.nearestSlots ?? [],
+              error: "There is no pending appointment proposal to confirm or cancel.",
+            };
+          } else if (decision === "confirm") {
+            input.onStatus("Confirming your appointment change...");
+            const confirmed = await confirmProposalForPatient({
+              patientEmail: input.patientEmail,
+              proposalId: pending.id,
+              actorRole: "patient",
+            });
+            if (confirmed.ok) {
+              latestProposal = confirmed.proposal;
+              latestProvenance = confirmed.proposal.provenance;
+              appointmentsUpdated = true;
+              toolOutput = {
+                ok: true,
+                status: "CONFIRMED",
+                appointment: {
+                  doctorName: confirmed.appointment.doctorName,
+                  time: formatFullDateTime(confirmed.appointment.startTime),
+                  status: confirmed.appointment.status,
+                },
+              };
+            } else {
+              toolOutput = {
+                ok: false,
+                error: confirmed.error,
+                nearestSlots: confirmed.nearestSlots ?? [],
+              };
+            }
+          } else {
+            input.onStatus("Cancelling pending proposal...");
+            const cancelled = await cancelProposalForPatient({
+              patientEmail: input.patientEmail,
+              proposalId: pending.id,
+            });
+            latestProposal = cancelled;
+            latestProvenance = cancelled?.provenance ?? latestProvenance;
+            toolOutput = {
+              ok: true,
+              status: "CANCELLED",
             };
           }
-        } else {
-          input.onStatus("Cancelling pending proposal...");
-          const cancelled = await cancelProposalForPatient({
-            patientEmail: input.patientEmail,
-            proposalId: pending.id,
-          });
-          latestProposal = cancelled;
-          latestProvenance = cancelled?.provenance ?? latestProvenance;
-          toolOutput = {
-            ok: true,
-            status: "CANCELLED",
-          };
         }
       } else {
         toolOutput = { error: `Unknown tool: ${fnName}` };

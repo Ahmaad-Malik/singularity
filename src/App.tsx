@@ -118,7 +118,7 @@ export function App() {
     return (
       <div className="min-h-[100dvh] flex items-center justify-center bg-[var(--bg)] p-6">
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 py-4 text-sm text-[var(--text-secondary)]">
-          Loading ShifaCare Clinic portal...
+          Loading ShifaCare Clinic portal
         </div>
       </div>
     );

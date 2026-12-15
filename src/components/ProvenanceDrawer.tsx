@@ -16,12 +16,12 @@ const RULE_LABELS: Record<string, string> = {
   not_in_past: "At or after clinic clock (CLINIC_TODAY 09:00 PKT)",
   slot_free: "Slot vacant in PostgreSQL appointments index",
   appointment_owned_by_patient: "Appointment verified for signed-in patient",
-  status_booked: "Appointment status is currently BOOKED",
+  status_booked: "Appointment status is currently Booked",
 };
 
 export function ProvenanceDrawer({
   provenance,
-  title = "Schedule provenance & verification",
+  title = "Schedule provenance and verification",
   onClose,
 }: ProvenanceDrawerProps) {
   useEffect(() => {
@@ -39,23 +39,24 @@ export function ProvenanceDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-900/30"
+      className="fixed inset-0 z-50 flex justify-end bg-black/30"
       onClick={onClose}
     >
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-md h-full bg-[var(--surface)] border-l border-[var(--border)] shadow-xl flex flex-col"
+        className="w-full max-w-md h-full bg-[var(--surface)] border-l border-[var(--border)] shadow-[var(--shadow-md)] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <ShieldCheck
               className="w-4 h-4 text-[var(--accent)]"
+              strokeWidth={1.5}
               aria-hidden="true"
             />
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+            <h2 className="text-sm font-medium text-[var(--text-primary)]">
               {title}
             </h2>
           </div>
@@ -63,16 +64,20 @@ export function ProvenanceDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close provenance drawer"
-            className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" aria-hidden="true" />
+            <X className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
         <div className="p-5 space-y-5 overflow-y-auto flex-1">
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] p-4 space-y-3">
             <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
-              <Database className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+              <Database
+                className="w-4 h-4 text-[var(--accent)]"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
               <span>Database record reference</span>
             </div>
             <dl className="space-y-2 text-xs">
@@ -84,7 +89,7 @@ export function ProvenanceDrawer({
               </div>
               <div className="flex flex-col gap-1">
                 <dt className="text-[var(--text-muted)]">Slot ID</dt>
-                <dd className="mono text-[11px] px-2 py-1 rounded bg-[var(--surface)] border border-[var(--border)] text-[var(--text-primary)] break-all">
+                <dd className="mono text-xs px-2 py-1 rounded-md bg-[var(--surface)] border border-[var(--border)] text-[var(--text-primary)] break-all">
                   {provenance.slotId}
                 </dd>
               </div>
@@ -98,12 +103,12 @@ export function ProvenanceDrawer({
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <h3 className="text-xs font-medium text-[var(--text-muted)]">
               Deterministic rules passed ({provenance.rulesPassed.length})
             </h3>
             {provenance.rulesPassed.length === 0 ? (
               <p className="text-xs text-[var(--text-secondary)] rounded-lg border border-[var(--border)] p-3">
-                No passing scheduling rules recorded for this lookup.
+                No passing scheduling rules recorded for this lookup
               </p>
             ) : (
               <ul className="space-y-2">
@@ -113,14 +118,13 @@ export function ProvenanceDrawer({
                     className="flex items-start gap-2 rounded-lg border border-[var(--border)] bg-[var(--status-optimal-bg)] px-3 py-2 text-xs text-[var(--status-optimal)]"
                   >
                     <CheckCircle2
-                      className="w-4 h-4 shrink-0 mt-0.5"
+                      className="w-4 h-4 shrink-0"
+                      strokeWidth={1.5}
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="font-medium">
-                        {RULE_LABELS[rule] ?? rule}
-                      </p>
-                      <p className="mono text-[11px] opacity-80">{rule}</p>
+                      <p className="font-medium">{RULE_LABELS[rule] ?? rule}</p>
+                      <p className="mono text-xs opacity-80">{rule}</p>
                     </div>
                   </li>
                 ))}

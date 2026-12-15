@@ -23,14 +23,16 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-[100dvh] flex items-center justify-center p-6">
+        <div className="min-h-[100dvh] flex items-center justify-center bg-[var(--bg)] p-6">
           <div className="max-w-md w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-3">
-            <h1 className="text-base font-semibold text-[var(--text-primary)]">View failed to render</h1>
+            <h1 className="text-base font-medium text-[var(--text-primary)]">
+              View failed to render
+            </h1>
             <p className="text-sm text-[var(--text-secondary)]">{this.state.message}</p>
             <button
               type="button"
               onClick={() => this.setState({ hasError: false, message: "" })}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] cursor-pointer"
+              className="h-9 px-4 text-xs font-medium rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] transition-colors cursor-pointer"
             >
               Retry view
             </button>

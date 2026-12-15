@@ -404,6 +404,61 @@ export function formatDateLabelPKT(dateOrIso: string): string {
   return `${wd} ${day} ${mon} ${yr}`;
 }
 
+export function extractDateYmdPKT(iso: string): string {
+  const d = toShiftedPktDate(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  const yr = d.getUTCFullYear();
+  const mon = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  return `${yr}-${mon}-${day}`;
+}
+
+export function formatTimePKT(iso: string): string {
+  const d = toShiftedPktDate(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${hh}:${mm}`;
+}
+
+export function formatLongDatePKT(dateOrIso: string): string {
+  const d = toShiftedPktDate(dateOrIso);
+  if (Number.isNaN(d.getTime())) return dateOrIso;
+  const wd = FULL_WEEKDAYS[d.getUTCDay()];
+  const day = d.getUTCDate();
+  const mon = FULL_MONTHS[d.getUTCMonth()];
+  const yr = d.getUTCFullYear();
+  return `${wd}, ${day} ${mon} ${yr}`;
+}
+
+export function formatMonthYearUTC(ym: string): string {
+  const parts = ym.split("-").map(Number);
+  if (parts.length !== 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) {
+    return ym;
+  }
+  const mon = FULL_MONTHS[parts[1] - 1] ?? "";
+  return `${mon} ${parts[0]}`;
+}
+
+export function shiftMonthYm(ym: string, delta: number): string {
+  const [yr, mon] = ym.split("-").map(Number);
+  const d = new Date(Date.UTC(yr, mon - 1 + delta, 1));
+  const nextYr = d.getUTCFullYear();
+  const nextMon = String(d.getUTCMonth() + 1).padStart(2, "0");
+  return `${nextYr}-${nextMon}`;
+}
+
+export function getInitials(name: string): string {
+  const parts = name
+    .replace(/^Dr\.\s*/i, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "SC";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export function maskName(name: string): string {
   return name
     .split(/\s+/)

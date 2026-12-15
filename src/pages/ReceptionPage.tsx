@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
+  BarChart3,
+  Calendar,
   CheckCircle2,
   History,
   RefreshCw,
   RotateCcw,
-  Users,
   XCircle,
 } from "lucide-react";
 import type {
@@ -15,7 +16,8 @@ import type {
   SlotOccupancySummary,
   UserSession,
 } from "../../shared/contracts.ts";
-import { ClinicHeader } from "../components/ClinicHeader.tsx";
+import { AppShell, type NavItem } from "../components/AppShell.tsx";
+import { ConfirmDialog } from "../components/ConfirmDialog.tsx";
 import {
   fetchAdminAppointments,
   formatDateLabelPKT,
@@ -33,6 +35,8 @@ interface ReceptionPageProps {
   onLogout: () => void;
 }
 
+type ReceptionTab = "schedule" | "occupancy" | "history";
+
 export function ReceptionPage({
   clinicName,
   clinicToday,
@@ -40,6 +44,7 @@ export function ReceptionPage({
   user,
   onLogout,
 }: ReceptionPageProps) {
+  const [activeTab, setActiveTab] = useState<ReceptionTab>("schedule");
   const [doctorId, setDoctorId] = useState("");
   const [date, setDate] = useState("");
   const [phiMasked, setPhiMasked] = useState(false);
@@ -50,7 +55,7 @@ export function ReceptionPage({
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [resetPendingConfirm, setResetPendingConfirm] = useState(false);
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
 
@@ -86,9 +91,9 @@ export function ReceptionPage({
     setResetNotice(null);
     try {
       const res = await resetAdminDemo();
-      setResetPendingConfirm(false);
+      setResetDialogOpen(false);
       setResetNotice(
-        `Demo data restored to ${res.appointmentsCount} seeded appointments.`,
+        `Demo data restored to ${res.appointmentsCount} seeded appointments`,
       );
       await loadAdminData();
     } catch (err) {
@@ -105,324 +110,506 @@ export function ReceptionPage({
   const displayPatientEmail = (email: string) =>
     phiMasked ? maskEmail(email) : email;
 
-  return (
-    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg)]">
-      <ClinicHeader
-        clinicName={clinicName}
-        clinicToday={clinicToday}
-        user={user}
-        onLogout={onLogout}
-        showPhiMaskToggle
-        phiMasked={phiMasked}
-        onTogglePhiMask={() => setPhiMasked((prev) => !prev)}
-      />
+  const stats = useMemo(() => {
+    const activeBooked = appointments.filter((a) => a.status === "BOOKED").length;
+    const totalFree = slotSummary.reduce((sum, s) => sum + s.freeSlots, 0);
+    return {
+      activeBooked,
+      totalFree,
+      changes: changeLogs.length,
+    };
+  }, [appointments, slotSummary, changeLogs]);
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto p-4 md:p-6 space-y-6">
-        {/* Filter and Reset Controls */}
-        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
-              <h1 className="text-base font-semibold text-[var(--text-primary)]">
+  const navItems: NavItem[] = [
+    {
+      id: "schedule",
+      label: "Schedule",
+      icon: Calendar,
+      count: appointments.length,
+    },
+    {
+      id: "occupancy",
+      label: "Slot occupancy",
+      icon: BarChart3,
+      count: slotSummary.length,
+    },
+    {
+      id: "history",
+      label: "Change history",
+      icon: History,
+      count: changeLogs.length,
+    },
+  ];
+
+  const pageTitles: Record<ReceptionTab, string> = {
+    schedule: "Reception schedule",
+    occupancy: "Slot occupancy",
+    history: "Change history",
+  };
+
+  const headerActions = (
+    <div className="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        disabled={loading}
+        onClick={() => void loadAdminData()}
+        className="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--surface-raised)] text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+      >
+        <RefreshCw
+          className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        <span>Refresh</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={() => {
+          setResetNotice(null);
+          setResetDialogOpen(true);
+        }}
+        className="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--status-watch-bg)] text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+      >
+        <RotateCcw className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+        <span>Reset demo data</span>
+      </button>
+    </div>
+  );
+
+  return (
+    <AppShell
+      clinicName={clinicName}
+      clinicToday={clinicToday}
+      portalLabel="Reception desk"
+      pageTitle={pageTitles[activeTab]}
+      user={user}
+      navItems={navItems}
+      activeNav={activeTab}
+      onSelectNav={(id) => setActiveTab(id as ReceptionTab)}
+      onLogout={onLogout}
+      showPhiMaskToggle
+      phiMasked={phiMasked}
+      onTogglePhiMask={() => setPhiMasked((prev) => !prev)}
+    >
+      {resetNotice && (
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-xl border border-[var(--status-optimal)] bg-[var(--status-optimal-bg)] p-3 text-xs font-medium text-[var(--status-optimal)]"
+        >
+          <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <span>{resetNotice}</span>
+        </div>
+      )}
+
+      {error && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-xl border border-[var(--status-critical)] bg-[var(--status-critical-bg)] p-3 text-xs text-[var(--status-critical)]"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {activeTab === "schedule" && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h1 className="text-2xl font-medium tracking-[-0.015em] text-[var(--text-primary)]">
                 Reception desk schedule
               </h1>
+              <p className="text-sm text-[var(--text-secondary)]">
+                Live clinic appointments, open slots, and reset controls
+              </p>
             </div>
+            {headerActions}
+          </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => void loadAdminData()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-raised)] text-xs font-medium text-[var(--text-primary)] cursor-pointer"
-              >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`}
-                  aria-hidden="true"
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2">
+              <p className="text-xs text-[var(--text-secondary)]">
+                Active bookings
+              </p>
+              <p className="text-3xl font-medium mono tabular text-[var(--text-primary)]">
+                {stats.activeBooked}
+              </p>
+              <p className="text-xs text-[var(--text-muted)] mono tabular">
+                {appointments.length} total rows
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2">
+              <p className="text-xs text-[var(--text-secondary)]">Open slots</p>
+              <p className="text-3xl font-medium mono tabular text-[var(--accent)]">
+                {stats.totalFree}
+              </p>
+              <p className="text-xs text-[var(--text-muted)]">
+                Across filtered clinic days
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2">
+              <p className="text-xs text-[var(--text-secondary)]">
+                Recorded changes
+              </p>
+              <p className="text-3xl font-medium mono tabular text-[var(--text-primary)]">
+                {stats.changes}
+              </p>
+              <p className="text-xs text-[var(--text-muted)]">
+                Audit log entries
+              </p>
+            </div>
+          </div>
+
+          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="space-y-1">
+                <label
+                  htmlFor="reception-doctor-filter"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  Filter by doctor
+                </label>
+                <select
+                  id="reception-doctor-filter"
+                  value={doctorId}
+                  onChange={(e) => setDoctorId(e.target.value)}
+                  className="w-full h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm text-[var(--text-primary)]"
+                >
+                  <option value="">All doctors</option>
+                  {doctors.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name} ({d.speciality})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="reception-date-filter"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  Filter by date
+                </label>
+                <input
+                  id="reception-date-filter"
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="w-full h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm text-[var(--text-primary)] mono tabular"
                 />
-                <span>Refresh</span>
-              </button>
+              </div>
 
-              {!resetPendingConfirm ? (
+              <div className="flex items-end">
                 <button
                   type="button"
+                  disabled={!doctorId && !date}
                   onClick={() => {
-                    setResetPendingConfirm(true);
-                    setResetNotice(null);
+                    setDoctorId("");
+                    setDate("");
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--status-watch-bg)] text-xs font-medium text-[var(--text-primary)] cursor-pointer"
+                  className="w-full sm:w-auto h-10 px-4 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--surface-raised)] disabled:opacity-50 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Reset demo data</span>
+                  Clear filters
                 </button>
-              ) : (
-                <div className="flex items-center gap-2 rounded-lg border border-[var(--status-watch)] bg-[var(--status-watch-bg)] px-3 py-1.5">
-                  <span className="text-xs font-medium text-[var(--status-watch)]">
-                    Restore 3 seeded bookings?
-                  </span>
-                  <button
-                    type="button"
-                    disabled={resetting}
-                    onClick={() => void handleResetDemo()}
-                    className="px-2.5 py-1 rounded bg-[var(--accent)] text-[var(--accent-contrast)] text-xs font-semibold cursor-pointer"
-                  >
-                    {resetting ? "Resetting..." : "Confirm reset"}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={resetting}
-                    onClick={() => setResetPendingConfirm(false)}
-                    className="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--text-primary)] cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              )}
+              </div>
             </div>
-          </div>
+          </section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="space-y-1">
-              <label
-                htmlFor="reception-doctor-filter"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
-              >
-                Filter by doctor
-              </label>
-              <select
-                id="reception-doctor-filter"
-                value={doctorId}
-                onChange={(e) => setDoctorId(e.target.value)}
-                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
-              >
-                <option value="">All doctors</option>
-                {doctors.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name} ({d.speciality})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1">
-              <label
-                htmlFor="reception-date-filter"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
-              >
-                Filter by date
-              </label>
-              <input
-                id="reception-date-filter"
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
-              />
-            </div>
-
-            <div className="flex items-end">
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-medium text-[var(--text-primary)]">
+                Doctor slot occupancy and freed slots
+              </h2>
               <button
                 type="button"
-                disabled={!doctorId && !date}
-                onClick={() => {
-                  setDoctorId("");
-                  setDate("");
-                }}
-                className="w-full sm:w-auto px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] hover:bg-[var(--border)] disabled:opacity-50 text-xs font-medium text-[var(--text-primary)] cursor-pointer"
+                onClick={() => setActiveTab("occupancy")}
+                className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
               >
-                Clear filters
+                View all
               </button>
             </div>
-          </div>
-
-          {resetNotice && (
-            <div className="flex items-center gap-2 rounded-lg border border-[var(--status-optimal)] bg-[var(--status-optimal-bg)] p-3 text-xs font-medium text-[var(--status-optimal)]">
-              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{resetNotice}</span>
-            </div>
-          )}
-
-          {error && (
-            <div
-              role="alert"
-              className="flex items-center gap-2 rounded-lg border border-[var(--status-critical)] bg-[var(--status-critical-bg)] p-3 text-xs text-[var(--status-critical)]"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{error}</span>
-            </div>
-          )}
-        </section>
-
-        {/* Slot Occupancy Summary (Freed-slot visibility) */}
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-            Doctor slot occupancy & freed slots
-          </h2>
-          {slotSummary.length === 0 ? (
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-xs text-[var(--text-secondary)]">
-              No clinic working slots match the selected filter.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {slotSummary.map((item) => (
-                <div
-                  key={`${item.doctorId}-${item.date}`}
-                  className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs font-semibold text-[var(--text-primary)]">
-                      {item.doctorName}
-                    </p>
-                    <span className="mono text-[11px] text-[var(--text-muted)]">
-                      {formatDateLabelPKT(item.date)}
-                    </span>
+            {slotSummary.length === 0 ? (
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-xs text-[var(--text-secondary)]">
+                No clinic working slots match the selected filter
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {slotSummary.slice(0, 8).map((item) => (
+                  <div
+                    key={`${item.doctorId}-${item.date}`}
+                    className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-xs font-medium text-[var(--text-primary)]">
+                        {item.doctorName}
+                      </p>
+                      <span className="mono tabular text-xs text-[var(--text-muted)]">
+                        {formatDateLabelPKT(item.date)}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline justify-between text-xs mono tabular">
+                      <span className="text-[var(--text-secondary)]">
+                        Booked:{" "}
+                        <strong className="font-medium text-[var(--text-primary)]">
+                          {item.bookedSlots}
+                        </strong>{" "}
+                        / {item.totalSlots}
+                      </span>
+                      <span className="font-medium text-[var(--status-optimal)]">
+                        {item.freeSlots} free
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-baseline justify-between text-xs mono tabular">
-                    <span className="text-[var(--text-secondary)]">
-                      Booked: <strong>{item.bookedSlots}</strong> /{" "}
-                      {item.totalSlots}
-                    </span>
-                    <span className="font-semibold text-[var(--status-optimal)]">
-                      {item.freeSlots} free
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Appointments Table */}
-        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              Clinic appointments ({appointments.length})
-            </h2>
-            {phiMasked && (
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)]">
-                PHI masked
-              </span>
+                ))}
+              </div>
             )}
+          </section>
+
+          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+              <h2 className="text-base font-medium text-[var(--text-primary)]">
+                Clinic appointments ({appointments.length})
+              </h2>
+              {phiMasked && (
+                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)]">
+                  PHI masked
+                </span>
+              )}
+            </div>
+
+            {loading ? (
+              <div className="p-6 text-xs text-[var(--text-secondary)]">
+                Loading appointments...
+              </div>
+            ) : appointments.length === 0 ? (
+              <div className="p-6 text-xs text-[var(--text-secondary)]">
+                No appointments match the current filter
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--border)] bg-[var(--surface-raised)] text-[var(--text-secondary)]">
+                      <th className="py-2 px-4 font-medium">Status</th>
+                      <th className="py-2 px-4 font-medium">
+                        Date and time (PKT)
+                      </th>
+                      <th className="py-2 px-4 font-medium">Doctor</th>
+                      <th className="py-2 px-4 font-medium">Patient</th>
+                      <th className="py-2 px-4 font-medium">Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border)]">
+                    {appointments.map((appt) => (
+                      <tr
+                        key={appt.id}
+                        className="hover:bg-[var(--surface-raised)] transition-colors"
+                      >
+                        <td className="py-3 px-4">
+                          {appt.status === "BOOKED" ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--status-optimal-bg)] text-[var(--status-optimal)]">
+                              <CheckCircle2
+                                className="w-4 h-4"
+                                strokeWidth={1.5}
+                                aria-hidden="true"
+                              />
+                              <span>Booked</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--surface-raised)] text-[var(--text-muted)]">
+                              <XCircle
+                                className="w-4 h-4"
+                                strokeWidth={1.5}
+                                aria-hidden="true"
+                              />
+                              <span>Cancelled</span>
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 mono tabular font-medium text-[var(--text-primary)] whitespace-nowrap">
+                          {formatShortDateTimePKT(appt.startTime)}
+                        </td>
+                        <td className="py-3 px-4">
+                          <p className="font-medium text-[var(--text-primary)]">
+                            {appt.doctorName}
+                          </p>
+                          <p className="text-xs text-[var(--text-muted)]">
+                            {appt.doctorSpeciality}
+                          </p>
+                        </td>
+                        <td className="py-3 px-4">
+                          <p className="font-medium text-[var(--text-primary)]">
+                            {displayPatientName(appt.patientName)}
+                          </p>
+                          <p className="mono text-xs text-[var(--text-muted)]">
+                            {displayPatientEmail(appt.patientEmail)}
+                          </p>
+                        </td>
+                        <td className="py-3 px-4 text-[var(--text-secondary)]">
+                          {appt.reason}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      {activeTab === "occupancy" && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h1 className="text-2xl font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+                Slot occupancy
+              </h1>
+              <p className="text-sm text-[var(--text-secondary)]">
+                Doctor slot capacity and freed 30-minute windows
+              </p>
+            </div>
+            {headerActions}
           </div>
 
-          {loading ? (
-            <div className="p-6 text-xs text-[var(--text-secondary)]">
-              Loading appointments...
-            </div>
-          ) : appointments.length === 0 ? (
-            <div className="p-6 text-xs text-[var(--text-secondary)]">
-              No appointments match the current filter.
+          {slotSummary.length === 0 ? (
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-xs text-[var(--text-secondary)]">
+              No clinic working slots match the selected filter
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="border-b border-[var(--border)] bg-[var(--surface-raised)] text-[var(--text-secondary)]">
-                    <th className="py-2.5 px-4 font-semibold">Status</th>
-                    <th className="py-2.5 px-4 font-semibold">Date & time (PKT)</th>
-                    <th className="py-2.5 px-4 font-semibold">Doctor</th>
-                    <th className="py-2.5 px-4 font-semibold">Patient</th>
-                    <th className="py-2.5 px-4 font-semibold">Reason</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border)]">
-                  {appointments.map((appt) => (
-                    <tr key={appt.id} className="hover:bg-[var(--surface-raised)]">
-                      <td className="py-3 px-4">
-                        {appt.status === "BOOKED" ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--status-optimal-bg)] text-[var(--status-optimal)]">
-                            <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                            <span>BOOKED</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--surface-raised)] text-[var(--text-muted)]">
-                            <XCircle className="w-3 h-3" aria-hidden="true" />
-                            <span>CANCELLED</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {slotSummary.map((item) => {
+                const ratio =
+                  item.totalSlots > 0
+                    ? Math.round((item.bookedSlots / item.totalSlots) * 100)
+                    : 0;
+                return (
+                  <div
+                    key={`${item.doctorId}-${item.date}`}
+                    className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="text-sm font-medium text-[var(--text-primary)]">
+                          {item.doctorName}
+                        </h2>
+                        <p className="mono tabular text-xs text-[var(--text-muted)]">
+                          {formatDateLabelPKT(item.date)}
+                        </p>
+                      </div>
+                      <span className="mono tabular text-xs font-medium text-[var(--status-optimal)]">
+                        {item.freeSlots} free
+                      </span>
+                    </div>
+
+                    <div className="h-2 w-full rounded-sm bg-[var(--surface-subtle)] overflow-hidden">
+                      <div
+                        className="h-full bg-[var(--accent)]"
+                        style={{ width: `${ratio}%` }}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs mono tabular text-[var(--text-secondary)]">
+                      <span>
+                        Booked: {item.bookedSlots} / {item.totalSlots}
+                      </span>
+                      <span>{ratio}% full</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === "history" && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h1 className="text-2xl font-medium tracking-[-0.015em] text-[var(--text-primary)]">
+                Change history
+              </h1>
+              <p className="text-sm text-[var(--text-secondary)]">
+                Chronological appointment audit trail
+              </p>
+            </div>
+            {headerActions}
+          </div>
+
+          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+              <h2 className="text-base font-medium text-[var(--text-primary)]">
+                Appointment change history ({changeLogs.length})
+              </h2>
+              {phiMasked && (
+                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)]">
+                  PHI masked
+                </span>
+              )}
+            </div>
+
+            {changeLogs.length === 0 ? (
+              <div className="p-6 text-xs text-[var(--text-secondary)]">
+                No changes recorded yet since the last seed or reset
+              </div>
+            ) : (
+              <ul className="divide-y divide-[var(--border)]">
+                {changeLogs.map((log) => (
+                  <li
+                    key={log.id}
+                    className="px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)]">
+                          {log.action === "BOOKED"
+                            ? "Booked"
+                            : log.action === "RESCHEDULED"
+                              ? "Rescheduled"
+                              : "Cancelled"}
+                        </span>
+                        <span className="font-medium text-[var(--text-primary)]">
+                          {log.patientName
+                            ? displayPatientName(log.patientName)
+                            : displayPatientEmail(log.actorEmail)}
+                        </span>
+                        {log.doctorName && (
+                          <span className="text-[var(--text-secondary)]">
+                            with {log.doctorName}
                           </span>
                         )}
-                      </td>
-                      <td className="py-3 px-4 mono tabular font-medium text-[var(--text-primary)] whitespace-nowrap">
-                        {formatShortDateTimePKT(appt.startTime)}
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="font-medium text-[var(--text-primary)]">
-                          {appt.doctorName}
-                        </p>
-                        <p className="text-[11px] text-[var(--text-muted)]">
-                          {appt.doctorSpeciality}
-                        </p>
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="font-medium text-[var(--text-primary)]">
-                          {displayPatientName(appt.patientName)}
-                        </p>
-                        <p className="mono text-[11px] text-[var(--text-muted)]">
-                          {displayPatientEmail(appt.patientEmail)}
-                        </p>
-                      </td>
-                      <td className="py-3 px-4 text-[var(--text-secondary)]">
-                        {appt.reason}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+                      </div>
+                      <p className="text-[var(--text-secondary)]">{log.note}</p>
+                    </div>
 
-        {/* Change History Log (R-11) */}
-        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[var(--border)] flex items-center gap-2">
-            <History className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              Appointment change history ({changeLogs.length})
-            </h2>
-          </div>
-
-          {changeLogs.length === 0 ? (
-            <div className="p-5 text-xs text-[var(--text-secondary)]">
-              No changes recorded yet since the last seed or reset.
-            </div>
-          ) : (
-            <ul className="divide-y divide-[var(--border)]">
-              {changeLogs.map((log) => (
-                <li
-                  key={log.id}
-                  className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs"
-                >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)]">
-                        {log.action}
-                      </span>
-                      <span className="font-medium text-[var(--text-primary)]">
-                        {log.patientName
-                          ? displayPatientName(log.patientName)
-                          : displayPatientEmail(log.actorEmail)}
-                      </span>
-                      {log.doctorName && (
-                        <span className="text-[var(--text-secondary)]">
-                          with {log.doctorName}
-                        </span>
+                    <div className="mono tabular text-xs text-[var(--text-muted)] text-right">
+                      {log.oldStart && (
+                        <span>From {formatShortDateTimePKT(log.oldStart)} </span>
+                      )}
+                      {log.newStart && (
+                        <span>To {formatShortDateTimePKT(log.newStart)}</span>
                       )}
                     </div>
-                    <p className="text-[var(--text-secondary)]">{log.note}</p>
-                  </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      )}
 
-                  <div className="mono tabular text-[11px] text-[var(--text-muted)] text-right">
-                    {log.oldStart && (
-                      <span>From {formatShortDateTimePKT(log.oldStart)} </span>
-                    )}
-                    {log.newStart && (
-                      <span>To {formatShortDateTimePKT(log.newStart)}</span>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </main>
-    </div>
+      <ConfirmDialog
+        open={resetDialogOpen}
+        title="Restore seeded clinic data"
+        description="This restores the 3 seeded appointments (Bilal, Usama, and Rabia) and clears chat messages and change logs."
+        confirmLabel="Restore demo data"
+        variant="danger"
+        loading={resetting}
+        onConfirm={() => void handleResetDemo()}
+        onCancel={() => setResetDialogOpen(false)}
+      />
+    </AppShell>
   );
 }
