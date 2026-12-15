@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   BarChart3,
@@ -58,8 +58,10 @@ export function ReceptionPage({
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const requestSeqRef = useRef(0);
 
   const loadAdminData = useCallback(async () => {
+    const seq = ++requestSeqRef.current;
     setLoading(true);
     setError(null);
     try {
@@ -67,17 +69,21 @@ export function ReceptionPage({
         doctorId: doctorId || undefined,
         date: date || undefined,
       });
+      if (seq !== requestSeqRef.current) return;
       setAppointments(data.appointments);
       setChangeLogs(data.changeLogs);
       setSlotSummary(data.slotSummary);
     } catch (err) {
+      if (seq !== requestSeqRef.current) return;
       setError(
         err instanceof Error
           ? err.message
           : "Unable to load reception schedule data.",
       );
     } finally {
-      setLoading(false);
+      if (seq === requestSeqRef.current) {
+        setLoading(false);
+      }
     }
   }, [doctorId, date]);
 

@@ -28,7 +28,9 @@ export function getPool(): pg.Pool {
     connectionString,
     max: 5,
     idleTimeoutMillis: 10000,
-    connectionTimeoutMillis: 20000,
+    connectionTimeoutMillis: 12000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 5000,
     ssl: shouldUseSsl(connectionString)
       ? { rejectUnauthorized: false }
       : undefined,
@@ -41,11 +43,32 @@ export function getPool(): pg.Pool {
   return poolInstance;
 }
 
+function isTransientDbError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  const msg = err.message.toLowerCase();
+  const code = (err as { code?: string }).code;
+  return (
+    code === "ECONNRESET" ||
+    code === "ETIMEDOUT" ||
+    code === "57P01" ||
+    msg.includes("connection terminated") ||
+    msg.includes("connection timeout") ||
+    msg.includes("client has encountered a connection error")
+  );
+}
+
 export async function query<T extends pg.QueryResultRow = pg.QueryResultRow>(
   text: string,
   params?: unknown[],
 ): Promise<pg.QueryResult<T>> {
-  return getPool().query<T>(text, params);
+  try {
+    return await getPool().query<T>(text, params);
+  } catch (err) {
+    if (isTransientDbError(err)) {
+      return await getPool().query<T>(text, params);
+    }
+    throw err;
+  }
 }
 
 export async function withTransaction<T>(

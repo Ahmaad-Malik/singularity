@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Calendar,
@@ -64,24 +64,30 @@ export function DoctorPage({
   const [data, setData] = useState<DoctorScheduleResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const requestSeqRef = useRef(0);
 
   const [apptFilter, setApptFilter] = useState<AppointmentFilter>("All");
   const [selectedAppt, setSelectedAppt] =
     useState<DoctorAppointmentView | null>(null);
 
   const loadSchedule = useCallback(async () => {
+    const seq = ++requestSeqRef.current;
     setLoading(true);
     setError(null);
     try {
       const res = await fetchDoctorSchedule({ date: startDate, days: 7 });
+      if (seq !== requestSeqRef.current) return;
       setData(res);
       setSelectedDayIndex(0);
     } catch (err) {
+      if (seq !== requestSeqRef.current) return;
       setError(
         err instanceof Error ? err.message : "Unable to load doctor schedule.",
       );
     } finally {
-      setLoading(false);
+      if (seq === requestSeqRef.current) {
+        setLoading(false);
+      }
     }
   }, [startDate]);
 
