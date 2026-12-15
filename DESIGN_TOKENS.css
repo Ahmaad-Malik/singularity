@@ -1,0 +1,21 @@
+/* Locked visual tokens for ShifaCare Family Clinic */
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-raised: #F1F5F9;
+  --border: rgba(15, 23, 42, 0.10);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent: #0F766E;
+  --accent-hover: #115E59;
+  --accent-soft: #F0FDFA;
+  --accent-contrast: #FFFFFF;
+  --status-optimal: #15803D;
+  --status-optimal-bg: #F0FDF4;
+  --status-watch: #B45309;
+  --status-watch-bg: #FFFBEB;
+  --status-critical: #B91C1C;
+  --status-critical-bg: #FEF2F2;
+}
